@@ -11,7 +11,7 @@ button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;marg
 <div id="hud"><div><b id="lab">s01</b> <span id="pos"></span></div>
 <div style="margin-top:8px"><button id="prev">← Back</button><button id="next">Next →</button></div>
 <small>Use the arrow keys or buttons to tour the workshop.</small></div>
-<script>
+<script>/* engine.js */
 /* artisan-room-engine.js â€” dependency-free WebGL2 mesh renderer + walkable artisan
  * workshop for the Cheriyal deck. Contract: temp/artisan-room-contract.md (v1).
  *   ArtisanRoom.define(fn(A))      register a scene builder (props, motion, stop overrides)
@@ -112,7 +112,7 @@ button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;marg
   }
   function hex(c) {
     if (Array.isArray(c)) return c.slice(0, 3);
-    c = String(c || '#ffffff').replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&');
+    c = String(c || '#ffffff').replace('#', ''); if (c.length === 3) c = c.replace(/./g, '<!--@scripts--><!--@scripts-->');
     var n = parseInt(c, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
   }
   function lin(c) { return hex(c).map(function (v) { return Math.pow(v, 2.2); }); }
@@ -1342,9 +1342,8 @@ button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;marg
   root.ArtisanRoom = { define: define, mount: mount, STOPS: STOPS.map(function (s) { return { id: s[0], eye: s[1], target: s[2], fov: s[3], steps: STEPS[s[0]] }; }), ROOM: ROOM, ANCHORS: ANCHORS, version: 1 };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ArtisanRoom;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 </script>
-<script>
+<script>/* masks.js */
 /* artisan-room-objects.js — Cheriyal-style masks for the Artisan Room.
  * Built to artisan-room-contract.md v1. Scope: masks only (set dressing lives in
  * artisan-room-dressing.js). Registers one builder with ArtisanRoom.define.
@@ -2271,9 +2270,8 @@ button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;marg
   var api = root.ArtisanRoomObjects = root.ArtisanRoomObjects || {};
   api.legacy = {build:build,names:Object.keys(factories)};
 })(typeof window!=='undefined'?window:globalThis);
-
 </script>
-<script>
+<script>/* dressing.js */
 /* Artisan Room — dressing: small props, cloth and scrolls.
  * Authored against artisan-room-contract.md v1. Metres, +Y up, back wall at -Z.
  * Every object is a real mesh (lathe / tube / relief / extrude / sheet / custom).
@@ -3258,9 +3256,23 @@ button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;marg
     });
   });
 })();
-
 </script>
-<script>
+<script>/* exterior.js */
+/* exterior.js — street, courtyard and distant surroundings.
+   Owner: Terra 1. Loads after dressing.js, before vangogh.js.
+   Registers with ArtisanRoom.define. See BUILD-BRIEF.md. */
+</script>
+<script>/* vangogh.js */
+/* vangogh.js — the visiting painter: body, rig, hero hand, pose library,
+   mask-lift and pointing animation, impasto materials.
+   Owner: Opus. Loads after exterior.js, before airtype.js. See BUILD-BRIEF.md. */
+</script>
+<script>/* airtype.js */
+/* airtype.js — words in the air, anchored to 3D features, plus the
+   ceremony state machine that drives the mask lift, close-up and pointing.
+   Owner: Sonnet B. Loads after vangogh.js, before tour.js. See BUILD-BRIEF.md. */
+</script>
+<script>/* tour.js */
 var STOPS=[['s01',3],['s01z',0],['s02',4],['s04',5],['s05',3],['s05z',0],['s03',3],['s06',3],['s07',3],['s07z',0],['s08',4],['s09',4],['s10',4],['s11',4],['s11z',0],['s13',7],['s14',0]];
 var beats=[];STOPS.forEach(function(s){for(var k=0;k<=s[1];k++)beats.push([s[0],k]);});
 var room=ArtisanRoom.mount({canvas:document.getElementById('c')});
@@ -3270,4 +3282,6 @@ document.getElementById('lab').textContent=b[0]+' · step '+b[1];document.getEle
 var h=location.hash.slice(1);go(Math.max(0,beats.findIndex(function(b){return b[0]===h;})),false);
 addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(i+1,true);if(e.key==='ArrowLeft')go(i-1,true);});
 document.getElementById('next').onclick=function(){go(i+1,true)};document.getElementById('prev').onclick=function(){go(i-1,true)};
-</script></body></html>
+</script>
+
+</body></html>
