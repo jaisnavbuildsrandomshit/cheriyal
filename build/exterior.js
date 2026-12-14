@@ -338,7 +338,7 @@
     });
     root.exteriorBatches = batches.length;
     A.onFrame(function (S) {
-      var w = Math.max(S.at('s01').w, S.at('s01z').w, S.at('s14').w);
+      var w = Math.max(S.at('s01').w, S.at('s14').w);
       content.visible = w > 0.001;
       var t = S.reduced ? 0 : S.time;
       if (root.visible && content.visible && !S.reduced) fabrics.forEach(function (n, i) { n.update(t * 0.8 + i); });

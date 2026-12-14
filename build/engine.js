@@ -41,42 +41,34 @@
  *   Room maps filter with a 9-tap tent (smooth 5x5 texels, no noise). Focus casters (the painter)
  *   render only into their own 1024² (low: 768²) sun window and 512² top window, re-rendered when
  *   they move; the windows are fixed in light space and texel-snapped, so a walking shadow does not crawl.
- *   Exterior geometry only draws while an outside stop (s01, s01z, s14) is present.
+ *   Exterior geometry only draws while an outside stop (s01, s14) is present.
  */
 (function (root) {
   'use strict';
   var D2R = Math.PI / 180;
   var INK = '#261710';
-  var STEPS = { s01: 3, s01z: 0, s02: 4, s04: 5, s05: 3, s05z: 0, s03: 3, s06: 3, s07: 3, s07z: 0, s08: 4, s09: 4, s10: 4, s11: 4, s11z: 0, s13: 7, s14: 0 };
+  var STEPS = { s01: 3, s02: 4, s03: 3, s04: 5, s05: 3, s06: 3, s07: 3, s08: 4, s09: 4, s10: 4, s11: 4, s12: 7, s13: 6, s13c: 3, s14: 0 };
   // s01 is now a genuine approach from the lane; s14 dollies back out through the door.
   var STOPS = [
-    ['s01', [0.75, 1.64, 15.7], [-0.15, 1.45, 6.0], 42],
-    ['s01z', [0, 1.60, 6.9], [-0.3, 1.2, 1.0], 50],
-    ['s02', [1.05, 1.58, 3.05], [-1.0, 0.86, 2.8], 44],   // along the bench from the aisle: materials, the seated painter in profile, masks beyond
-    ['s04', [0.52, 1.60, 1.91], [-1.25, 0.98, 2.85], 44],    // three-quarter over the painter's right shoulder: chair, hands, cradle mask, bench
+    ['s01', [0.75, 1.64, 15.7], [-0.15, 1.45, 6.0], 42], ['s02', [1.05, 1.58, 3.05], [-1.0, 0.86, 2.8], 44],
+    ['s03', [-0.6, 1.55, -1.8], [-1.8, 1.30, -5.0], 44], ['s04', [0.52, 1.60, 1.91], [-1.25, 0.98, 2.85], 44],
     // Fallback for the painter's held-mask shot (the rig's shot() refines it when available).
-    ['s05', [-0.5523, 1.3234, 3.1631], [-1.1255, 1.0835, 2.9254], 36],
-    ['s05z', [0.3, 1.60, 0.4], [-1.0, 1.30, -4.5], 50],
-    ['s03', [-0.6, 1.55, -1.8], [-1.8, 1.30, -5.0], 44],
-    ['s06', [-1.2, 1.50, -3.0], [-1.4, 1.80, -5.95], 40],
-    ['s07', [-0.4, 0.95, -2.4], [-1.8, 0.25, -4.2], 44],
-    ['s07z', [0.6, 1.60, -2.0], [3.4, 1.5, -3.6], 48],
-    ['s08', [1.4, 1.60, -3.2], [3.45, 1.6, -4.3], 42],
-    ['s09', [1.2, 1.50, -0.6], [3.4, 1.15, -1.6], 42],
-    ['s10', [0.6, 1.60, 2.6], [2.0, 1.0, 4.4], 44],
-    ['s11', [1.6, 1.45, 3.2], [2.5, 1.05, 4.4], 38],
-    ['s11z', [0.4, 1.65, 3.5], [0.3, 1.5, -5.0], 52],
+    ['s05', [-0.5523, 1.3234, 3.1631], [-1.1255, 1.0835, 2.9254], 36], ['s06', [-1.2, 1.50, -3.0], [-1.4, 1.80, -5.95], 40],
+    ['s07', [-0.4, 0.95, -2.4], [-1.8, 0.25, -4.2], 44], ['s08', [1.4, 1.60, -3.2], [3.45, 1.6, -4.3], 42],
+    ['s09', [1.2, 1.50, -0.6], [3.4, 1.15, -1.6], 42], ['s10', [0.6, 1.60, 2.6], [2.0, 1.0, 4.4], 44], ['s11', [1.6, 1.45, 3.2], [2.5, 1.05, 4.4], 38],
+    ['s12', [3.1, 1.60, 2.6], [1.8, 1.25, 4.6], 46],      // NEW: counter from the east, front wall (film strip) behind
     ['s13', [0.6, 1.60, -2.6], [0.6, 1.7, -6.0], 46],
+    ['s13c', [0.4, 1.65, 3.5], [0.3, 1.5, -5.0], 52],     // NEW: the old Act IV view, the whole room behind him
     ['s14', [0.35, 1.62, 11.15], [-0.15, 1.5, 0.0], 46]
   ];
   // via points walked after the stop named (safe corridors: gate, door, aisle)
   var VIAS = {
-    s01: [[0.3, 1.63, 12.6], [0.04, 1.61, 10.2]],
-    s01z: [[0, 1.6, 5.4]],
+    s01: [[0.3, 1.63, 12.6], [0.04, 1.61, 10.2], [0.0, 1.6, 6.9], [0.0, 1.6, 5.4]],   // absorbs s01z's eye + via: through the door centre
     s04: [[0.45, 1.55, 2.4]],
-    s13: [[0.62, 1.6, 0.4], [0.42, 1.6, 3.4], [0.06, 1.61, 5.2], [0.03, 1.62, 6.7], [0.15, 1.62, 9.0]]
+    s05: [[0.5, 1.5, 3.3], [0.55, 1.58, 1.6]],                                 // NEW: out of the close-up round the bench's east end, not over it
+    s13c: [[0.06, 1.61, 5.2], [0.03, 1.62, 6.7], [0.15, 1.62, 9.0]]               // was s13's exit corridor, minus the two aisle points
   };
-  var OUTSIDE_STOPS = ['s01', 's01z', 's14'];
+  var OUTSIDE_STOPS = ['s01', 's14'];
   var ROOM = { x0: -3.5, x1: 3.5, z0: -6, z1: 6, h: 3.4, beamY: 3.1, door: { x0: -0.55, x1: 0.55, h: 2.2 }, window: { z0: 0.5, z1: 1.9, sill: 0.9, head: 2.3 } };
   var ANCHORS = {
     door: [0, 0, 6, 0], worktable: [-0.9, 0, 2.6, 0], stool: [-0.9, 0, 3.45, 0], maskwall: [-3.48, 0, 0.5, 90],
@@ -93,7 +85,8 @@
     ['stool-2', [-0.65, 0, -3.45], [-0.25, 0.36, -3.05]], ['door-jamb-l', [-0.72, 0, 5.9], [-0.55, 2.4, 6.3]], ['door-jamb-r', [0.55, 0, 5.9], [0.72, 2.4, 6.3]],
     ['gate-post-l', [-1.21, 0, 11.68], [-0.89, 1.5, 12.02]], ['gate-post-r', [0.89, 0, 11.68], [1.21, 1.5, 12.02]],
     ['rack-post-l', [-2.75, 0, 7.95], [-2.65, 2.2, 8.05]], ['rack-post-r', [-0.95, 0, 7.95], [-0.85, 2.2, 8.05]], ['rack-cloth', [-2.6, 1.05, 7.95], [-1.05, 2.05, 8.05]],
-    ['shrine-out', [2.6, 0.7, 6.2], [3.2, 1.4, 6.5]]
+    ['shrine-out', [2.6, 0.7, 6.2], [3.2, 1.4, 6.5]],
+    ['front-wall-l', [-3.5, 0, 5.88], [-0.62, 3.4, 6.12]], ['front-wall-r', [0.62, 0, 5.88], [3.5, 3.4, 6.12]], ['door-head', [-0.62, 2.2, 5.88], [0.62, 3.4, 6.12]]
   ];
 
   // ------------------------------------------------------------------ math

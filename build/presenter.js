@@ -25,27 +25,18 @@
   for (var q = 0; q < 10; q++) names[q] = (names[q] || '').trim() || ('Speaker ' + (q + 1));
   root.VG_NAMES = names;
 
-  // scene → [act, kicker, title (the deck's data-title), speaker (1..10 | 'all' | 0)]
-  var A1 = 'Act I · The craft', A2 = 'Act II · The people', A3 = 'Act III · The market', A4 = 'Act IV · The plan';
+  // scene → [scene label, kicker, speaker (1..10 | 'all' | 'tba' | 0)]; the title comes from AirType.title(id)
   var META = {
-    s01: ['Prologue · Meet the craft', 'Cheriyal · Scrolls and masks', 'Opening', 'all'],
-    s01z: [A1, '', 'Act I · The craft', 0],
-    s02: [A1, 'Concept 10 · Material and non-material culture', 'Material and non-material', 1],
-    s04: [A1, 'Concept 18 · Syncretism', 'Syncretism', 2],
-    s05: [A1, 'Concept 1 · Symbolism', 'Symbolism', 3],
-    s05z: [A2, '', 'Act II · The people', 0],
-    s03: [A2, 'Concept 2 · Imagined communities', 'Imagined communities', 4],
-    s06: [A2, 'Concept 15 · Family as deep root', 'Family as deep root', 5],
-    s07: [A2, 'Concept 6 · Cultural iceberg', 'Cultural iceberg', 6],
-    s07z: [A3, '', 'Act III · The market', 0],
-    s08: [A3, 'Concept 17 · Three kinds of diffusion', 'Three diffusions', 7],
-    s09: [A3, 'Concept 8 · Glocalization', 'Glocalization', 8],
-    s10: [A3, 'Concept 14 · Status symbols and reverse status', 'Status symbols', 9],
-    s11: [A3, 'Concept 20 · Cross-cultural ethics', 'Cross-cultural ethics', 10],
-    s11z: [A4, '', 'Act IV · The plan', 0],
-    s13: [A4, 'Summary · Future plan', 'Future plan and close', 'all'],
-    s14: ['Reference · Sources & transparency', 'Appendix · Sources', 'Sources', 0]
-  };
+    s01:['Scene 1 of 14','Front matter \u00B7 Executive summary and verified facts','all'],
+    s02:['Scene 2 of 14','Concept 10 \u00B7 Material and non-material culture',1], s03:['Scene 3 of 14','Concept 2 \u00B7 Imagined communities',2],
+    s04:['Scene 4 of 14','Concept 18 \u00B7 Syncretism',3], s05:['Scene 5 of 14','Concept 1 \u00B7 Symbolism',4],
+    s06:['Scene 6 of 14','Concept 15 \u00B7 Family as deep root',5], s07:['Scene 7 of 14','Concept 6 \u00B7 Cultural iceberg',6],
+    s08:['Scene 8 of 14','Concept 17 \u00B7 Three kinds of cultural diffusion',7], s09:['Scene 9 of 14','Concept 8 \u00B7 Glocalization',8],
+    s10:['Scene 10 of 14','Concept 14 \u00B7 Status symbols and reverse status',9], s11:['Scene 11 of 14','Concept 20 \u00B7 Cross-cultural ethics',10],
+    s12:['Scene 12 of 14','Deep-dive and future plan','tba'],
+    s13:['Scene 13 of 14','Recommendations drawn from concepts 1, 6, 8, 14, 15, 17, 18, 20','all'],
+    s13c:['Scene 14 of 14','Conclusion','all'], s14:['Appendix','Appendices \u00B7 Sources',0] };
+  function titleOf(id) { return AT && AT.title ? AT.title(id) : id; }
   var ORDER = Object.keys(META);
   var FACING_VIEWER = [-0.65, 1.32, 3.21];       // the direction the painter module assumes at the bench
 
@@ -135,20 +126,20 @@
 
   // ------------------------------------------------------------------ card
   function updateCard(n, b) {
-    var id = b[0], step = b[1], meta = META[id] || ['', '', id, 0], sv = meta[3], num = typeof sv === 'number' ? sv : 0, all = sv === 'all';
-    var nm = num ? names[num - 1] : all ? 'All 10 speakers' : '';
+    var id = b[0], step = b[1], meta = META[id] || ['', '', 0], sv = meta[2], num = typeof sv === 'number' ? sv : 0, all = sv === 'all';
+    var nm = num ? names[num - 1] : all ? 'All 10 speakers' : sv === 'tba' ? 'Speaker to be assigned' : '';
     var heading = (nm || meta[0]) + (meta[1] ? ' \u00B7 ' + meta[1] : '');
     var sChanged = prevSpeaker !== String(sv);
     if (headEl.textContent !== heading) {
       headEl.textContent = heading;
       if (sChanged && !reduced()) { headEl.classList.remove('swap'); void headEl.offsetWidth; headEl.classList.add('swap'); }
     }
-    actEl.textContent = meta[0] + ' · ' + pad2(ORDER.indexOf(id) + 1) + ' / ' + ORDER.length;
-    titleEl.textContent = meta[2]; titleEl.title = meta[2];
-    spnameEl.textContent = nm || (id === 's14' ? 'Appendix' : 'Act opener');
+    actEl.textContent = meta[0];
+    titleEl.textContent = titleOf(id); titleEl.title = titleOf(id);
+    spnameEl.textContent = nm || meta[0];
     var steps = 0; T.beats.forEach(function (x) { if (x[0] === id) steps++; });
     stepT.textContent = 'Step ' + (step + 1) + ' / ' + steps;
-    mobAct.textContent = pad2(ORDER.indexOf(id) + 1) + '/' + ORDER.length;
+    mobAct.textContent = meta[0].replace('Scene ', '').replace(' of ', '/');
     while (pips.firstChild) pips.removeChild(pips.firstChild);
     for (var k = 0; k < steps; k++) { var p = doc.createElement('i'); if (k <= step) p.className = 'on'; pips.appendChild(p); }
     slots.forEach(function (li, i) {
@@ -184,10 +175,10 @@
     return Math.max(1800, Math.min(14000, 300 * words + 600 + pauses));
   }
   function partsOf(b) {
-    var id = b[0], step = b[1], beat = (root.VGScript && root.VGScript[id] || [])[step], meta = META[id] || ['', '', id, 0];
-    if (!beat) return { parts: [{ g: 'open', text: meta[2] + '.', aim: '' }], min: 0 };
+    var id = b[0], step = b[1], beat = (root.VGScript && root.VGScript[id] || [])[step], meta = META[id] || ['', '', 0];
+    if (!beat) return { parts: [{ g: 'open', text: titleOf(id) + '.', aim: '' }], min: 0 };
     var parts = beat.parts.map(function (p) { return { g: p[0] || 'point', text: p[1] || '', aim: p[2] || '' }; });
-    if (beat.handoff && typeof meta[3] === 'number' && meta[3]) parts.unshift({ g: 'open', text: names[meta[3] - 1] + "'s part: " + meta[2] + '.', aim: '', handoff: true });
+    if (beat.handoff && typeof meta[2] === 'number' && meta[2]) parts.unshift({ g: 'open', text: names[meta[2] - 1] + "'s part: " + titleOf(id) + '.', aim: '', handoff: true });
     return { parts: parts, min: beat.min || 0 };
   }
   function vgState() { try { return VG && VG.state ? VG.state() : null; } catch (e) { return null; } }
