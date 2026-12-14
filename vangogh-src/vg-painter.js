@@ -159,7 +159,7 @@
     } else {
       k = Math.min(w / 360, (h - 8) / 712) * .98; x = (w - 360 * k) / 2 - .06 * w; y = h - 8 - 712 * k;
     }
-    el.rig.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+    rig.k = k; el.rig.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
   };
 
   /* ---------- animation state ---------- */
@@ -216,14 +216,16 @@
     if (mode === 'point' && rect) {
       var s = rig.shoulder();
       if (s) {
-        var cxr = (rect.left + rect.right) / 2, cyr = (rect.top + rect.bottom) / 2;
-        var px = Math.max(rect.left, Math.min(rect.right, s.x)), py = Math.max(rect.top, Math.min(rect.bottom, s.y));
-        px += (cxr - px) * .15; py += (cyr - py) * .15; ax = px; ay = py;
+        var PD = 14, rl = rect.left - PD, rt = rect.top - PD, rrr = rect.right + PD, rb = rect.bottom + PD;
+        var px = Math.max(rl, Math.min(rrr, s.x)), py = Math.max(rt, Math.min(rb, s.y)); ax = px; ay = py;
         phi = Math.atan2(py - s.y, px - s.x) / DEG;
-        var al = norm360(phi - 90 - .45 * 8);
+        var dist = Math.hypot(px - s.x, py - s.y) / (rig.k || 1), L1 = 95, L2 = 205, dd = Math.max(110, Math.min(L1 + L2 - 1, dist));
+        var gam = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - dd * dd) / (2 * L1 * L2)))) / DEG, a2 = 180 - gam;
+        var dl = Math.atan2(L2 * Math.sin(a2 * DEG), L1 + L2 * Math.cos(a2 * DEG)) / DEG;
+        var al = norm360(phi - 90) - dl;
         var lo = wide ? -20 : 110, hi = wide ? 215 : 235;
         al = Math.max(lo, Math.min(hi, al));
-        S.t = [al, 8, 0]; S.parmT = 0;
+        S.t = [al, a2, 0]; S.parmT = 0;
         aimInfo = { phi: phi, a1: al, aim: [ax, ay], shoulder: [s.x, s.y] };
       }
     } else if (mode === 'wave') {

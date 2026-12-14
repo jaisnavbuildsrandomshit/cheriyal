@@ -90,7 +90,7 @@ html[data-vg=port] .vg-btn{min-width:40px;min-height:40px;padding:0 8px}
 html[data-vg=port] .vg-btn.vg-pn{display:none}
 html[data-vg=port] .vg-btn.vg-i{display:inline-flex}
 html[data-vg=port] #vg-card.open .vg-more{display:flex;flex-direction:column;gap:5px;position:fixed;left:8px;right:8px;bottom:calc(var(--vg-dh) + 8px);background:var(--vg-panel);border:2px solid var(--vg-gold);border-radius:10px;padding:10px 12px;max-height:calc(100vh - var(--vg-dh) - 24px);overflow:auto;z-index:2}
-html[data-vg=port] #vg-fig{left:0;right:auto;width:min(30vw,130px);top:var(--vg-sh);bottom:0;border-radius:0;overflow:hidden}
+html[data-vg=port] #vg-fig{z-index:3;left:0;right:auto;width:min(30vw,130px);top:var(--vg-sh);bottom:0;border-radius:0;overflow:hidden}
 html[data-vg=port] .vg-bg{border-radius:0}
 
 /* ===== short (landscape phones) ===== */
