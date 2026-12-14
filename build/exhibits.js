@@ -241,7 +241,7 @@
       const mat=A.mat({color:'#ffffff',rough:.86,outline:.001,texSize:[512,h>w?768:256],paint:(...args)=>paint(e,k,...args)});
       const mesh=[],box=(a,b,d,x,y,z)=>mesh.push(A.box(a,b,d,{bevel:0}).translate(x,y,z));
       const roll=(y)=>mesh.push(A.cyl(.014,.014,w+.045,10).rotate(0,0,90).translate(w/2+.022,y,0));
-      if(e.a==='unroll'){roll(h/2);roll(-h/2);mesh.push(A.sheet(w,h,10,5,(u,v)=>[0,0,.009*Math.sin(u*12)*v]).translate(0,h/2,0))}
+      if(e.a==='unroll'){roll(h/2);roll(-h/2);box(w,h,.006,0,-h/2,0)}
       else if(/Shell|Cloth|Primer|Paint|Seal|Ring|Ritual|Layers/.test(k)){
         mesh.push(A.ellipsoid(w*.5,h*.53,.044,12).translate(0,0,-.018));
         box(w*.78,h*.72,.012,0,-h*.36,.026);

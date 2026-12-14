@@ -220,6 +220,13 @@
         }
         if (relaxed && c > 0 && !bad && vis >= 1) { headOK = true; chestOK = true; }
         if (bad || !headOK || (!chestOK && !relaxed)) { WHY[bad ? 'behind' : !headOK ? 'head' : 'chest']++; bad = true; break; }
+        // The narrow post may fall between floor samples. Reject its projected
+        // silhouette even when a relaxed sightline would otherwise pass.
+        if (id === 's03') {
+          const pole = room.projectStop(id, ks[c], [-.7, 1.65, -4.7]);
+          if (pole.x >= minX - W*.035 && pole.x <= maxX + W*.035) { bad = true; break; }
+          if (maxX < pole.x) score += 6;
+        }
         score += vis * 0.6 + (headFree ? 2 : 0);
         var hFrac = (maxY - minY) / H;
         score -= Math.max(0, 0.28 - hFrac) * 10 + Math.max(0, hFrac - 0.8) * 6;
