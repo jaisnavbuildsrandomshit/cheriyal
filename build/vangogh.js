@@ -1537,6 +1537,7 @@
         if (S.mode === 'stand') setPath(P, face);
         else S.pending = [STAND.slice(), LEAVE.slice()].concat(P);
       },
+      face: function (f) { if (S.mode === 'stand' && S.arrived && f != null) S.face = f; },     // turn in place (he steps round to it)
       seat: function (P) {        // P: path to LEAVE; he then steps to the chair, turns his back to it and sits
         var tail = [LEAVE.slice(), STAND.slice()];
         S.want = 'seat'; S.pending = null;
@@ -1589,7 +1590,9 @@
     var BODY = makeBody(R0), BS = BODY.S;
     // gesture while standing: point at a thing, then turn back to the visitor; an open hand toward it after a while
     var GEST = { point: null, look: null, kind: 'point', t0: 0, w: 0, open: 0, eye: 0, force: null, wave: 0, bow: 0 };
-    var TALK = { want: 0, amp: 0 };   // additive talk layer: mouth, a small nod, plus the forced gestures above
+    var TALK = { want: 0, amp: 0, ph: 0, beat: 0 };   // ph/beat: speech-beat phase driving the nod, lean and baton hand
+    var wtClock = 0, indT0 = 0, baseFace = null;
+    function wrapR(a) { a = (a + PI) % TAU; if (a < 0) a += TAU; return a - PI; }                       // work-stroke clock (frozen while he talks); start of the current 'indicate'   // additive talk layer: mouth, a small nod, plus the forced gestures above
     // ---- IK
     function solve(S, X, L1, v2, palmL, palmW, pole) {
       var L2 = vlen(v2), d = vsub(X, S), dl = vlen(d), dh = vscl(d, 1 / (dl || 1));
@@ -1625,16 +1628,16 @@
     function liftMask() { var c = W([0.03, 0.99, 0.43]), q = qaim([0, 0, 1], vsub(W([0, 1.18, 0.12]), c), [0, 1, 0], Wd([0, 1, 0.3])); return T(c, q); }
     var POSES = {
       work: function (t) {
-        var T0 = 5.4, ph = reduced ? 0.47 : (t / T0) % 1, cyc = reduced ? 0 : flo(t / T0), P = STROKES[cyc % 3], Pn = STROKES[(cyc + 1) % 3];
+        var T0 = 5.4, tw = wtClock, ph = reduced ? 0.47 : (tw / T0) % 1, cyc = reduced ? 0 : flo(tw / T0), P = STROKES[cyc % 3], Pn = STROKES[(cyc + 1) % 3];
         var s, lift, piv, f;
         if (ph < 0.18) { f = ease(ph / 0.18); var a0 = pathAt(STROKES[(cyc + 2) % 3], 1.08), a1 = pathAt(P, 0); s = [lerp(a0[0], a1[0], f), lerp(a0[1], a1[1], f)]; lift = 0.013 + 0.01 * sin(PI * f); piv = lerp(8, 0, f); }
         else if (ph < 0.26) { f = ease((ph - 0.18) / 0.08); s = pathAt(P, 0); lift = lerp(0.013, -0.0012, f); piv = lerp(0, -5, f); }
         else if (ph < 0.72) { f = ease((ph - 0.26) / 0.46); s = pathAt(P, f); lift = -0.0012 - 0.0006 * sin(PI * f); piv = -5 - 2 * sin(PI * f); }
         else if (ph < 0.82) { f = ease((ph - 0.72) / 0.1); s = pathAt(P, 1 + 0.08 * f); lift = lerp(-0.0012, 0.016, f); piv = lerp(-5, 9, sin(f * PI / 2)); }
         else { f = (ph - 0.82) / 0.18; s = pathAt(P, 1.08); lift = 0.016 - 0.003 * sin(PI * f); piv = lerp(9, 8, f); }
-        var lp = maskPt(s[0], s[1]), ln = maskN(s[0], s[1]), X = vmad(mW(Mc, lp), qrot(Mc.q, ln), lift + 0.0005);
-        var br = breath(t);
-        return { name: 'work', sp: [13 + br * 0.6, -3, 1.5], look: vlerp(mW(Mc, [0.04, 0.0, 0.03]), X, 0.6), lookW: 0.9, gaze: X,
+        var tk = sstep(0.3, 0.6, TALK.amp), lp = maskPt(s[0], s[1]), ln = maskN(s[0], s[1]), X = vmad(mW(Mc, lp), qrot(Mc.q, ln), lift + 0.0005 + 0.015 * tk);
+        var br = breath(t), lk = vlerp(mW(Mc, [0.04, 0.0, 0.03]), X, 0.6);
+        return { name: 'work', sp: [13 + br * 0.6, -3, 1.5], look: vlerp(lk, present, 0.9 * tk), lookW: 0.9, gaze: vlerp(X, present, tk),
           R: { brushX: X, piv: piv, palm: Wd([0.3, -1, 0.15]), pole: Wd([-0.5, -1, -0.35]) },
           L: { hand: steadyL, pole: Wd([0.6, -1, -0.25]) }, mask: Mc, hold: 0, br: br };
       },
@@ -1650,7 +1653,7 @@
           R: { tip: restRtip, palm: restRpalm, pole: Wd([-0.6, -1, -0.1]) }, L: { hand: tmul(M, GRIP), pole: Wd([0.2, -1, -0.6]) }, mask: M, hold: 1, br: br };
       },
       hold: function (t, o) {
-        var M = holdMask(o && o.angle, null), br = breath(t);
+        var M = holdMask((o && o.angle != null ? o.angle : 0) + (reduced ? 0 : 4 * (2 * TALK.beat - TALK.amp)), null), br = breath(t);
         return { name: 'hold', sp: [6 + br * 0.5, -9, 0], look: vlerp(mW(M, [0, 0, 0]), present, 0.75), lookW: 0.8, gaze: present,
           R: { tip: restRtip, palm: restRpalm, pole: Wd([-0.6, -1, -0.1]) }, L: { hand: tmul(M, GRIP), pole: Wd([0.2, -1, -0.6]) }, mask: M, hold: 1, br: br };
       },
@@ -1661,6 +1664,26 @@
         var palm = Ft.palm ? Wd(Ft.palm) : Ft.away ? vadd(Wd([0, -1, 0]), vscl(fn, Ft.away)) : vadd(Wd([0, -1, 0]), vscl(toX, -0.2));
         return { name: 'point', feature: ft, sp: [8 + br * 0.5, -7, 0], look: X, lookW: 0.85, gaze: X,
           R: { tip: X, palm: vnorm(palm), pole: Wd(Ft.pole || [-0.7, -0.8, -0.2]) }, L: { hand: tmul(M, GRIP), pole: Wd([0.2, -1, -0.6]) }, mask: M, hold: 1, br: br };
+      },
+      // seated at the bench and explaining something elsewhere in the room: the mask stays where it is (cradle, or
+      // in his left hand), the brush rests, the right arm opens toward `at` and he looks there for a moment
+      indicate: function (t, o) {
+        var at = o && o.at, age = now - indT0, held = st.mask === 'hand';
+        var p = held ? this.hold(t, { angle: o && o.angle != null ? o.angle : 20 }) : bodySet(t);
+        p.name = 'indicate';
+        if (!at) return p;
+        var C = held ? chestT(p.sp) : p.C, SR = shoulder(C, -1, 0), hy = BS.mode === 'stand' ? BS.yaw : BS.yawP, Fw = fwdOf(hy), Lw = sideOf(hy);
+        var dir = vnorm(vsub(at, SR)), al = vdot(dir, Fw), lat = vdot(dir, Lw);
+        if (al < 0.2) dir = vnorm(vadd(dir, vscl(Fw, 0.2 - al)));
+        if (lat > 0.45) dir = vnorm(vadd(dir, vscl(Lw, 0.45 - lat)));
+        dir = vnorm([dir[0], cl(dir[1], -0.45, 0.7), dir[2]]);
+        var tipP = vmad(SR, dir, 0.69), tipO = vmad(SR, vnorm(vadd(vadd(vscl(dir, 0.6), vscl(Fw, 0.4)), [0, -0.5, 0])), 0.6);
+        var tip = vlerp(tipO, tipP, 0.65), palm = vnorm(vadd([0, -1, 0], vscl(Lw, 0.55))), pole = vnorm(vadd([0, -1, 0], vscl(Lw, -0.7)));
+        var arm = reduced ? 1 : 1 - sstep(4.5, 6.0, age), k = reduced ? 1 : sstep(0, 0.3, age) * (1 - sstep(1.2, 1.7, age));
+        var lk = vlerp(p.look, at, 0.9 * k);
+        if (held) { p.R = { tip: vlerp(restRtip, tip, arm), palm: palm, pole: pole }; p.look = lk; p.gaze = vlerp(p.gaze, at, 0.9 * k); }
+        else { p.Rtip = vlerp(p.Rtip, tip, arm); p.Rpalm = palm; p.Rpole = pole; p.look = lk; p.gaze = lk; }
+        return p;
       },
       place: function (t) { var p = this.reach(t); p.name = 'place'; return p; },
       release: function (t) { var p = this.reach(t); p.name = 'release'; p.L = { hand: steadyL, pole: Wd([0.6, -1, -0.25]) }; p.hold = 0; p.sp = [12, 4, 0]; return p; },
@@ -1679,7 +1702,7 @@
     function bodySet(t) {
       var b = BS, pel = b.pel, br = breath(t), dt = cl(t - lastBS, 0, 0.1); lastBS = t;
       var hy = b.mode === 'stand' ? b.yaw : b.yawP, Fw = fwdOf(hy), Lw = sideOf(hy);
-      var C = tmul(pel, T(LUMB, qeul([b.lean - b.pitchP + br * 0.5 + GEST.bow * 24, b.twist, -b.roll * 0.6])));
+      var C = tmul(pel, T(LUMB, qeul([b.lean - b.pitchP + br * 0.5 + GEST.bow * 24 + 2.2 * TALK.beat, b.twist + (reduced ? 0 : 3 * TALK.amp * sin(TAU * 0.3 * t)), -b.roll * 0.6])));
       var SR = shoulder(C, -1, 0), SL = shoulder(C, 1, 0), legs = b.legs;
       // hanging arms, swinging opposite to the legs
       var sw = b.arm * 0.32, dR = vnorm(vadd(vscl([0, -1, 0], cos(sw)), vscl(Fw, sin(sw) + 0.07))), dL = vnorm(vadd(vscl([0, -1, 0], cos(sw)), vscl(Fw, -sin(sw) + 0.07)));
@@ -1694,7 +1717,7 @@
         if (lat > 0.45) dir = vnorm(vadd(dir, vscl(Lw, 0.45 - lat)));
         dir = vnorm([dir[0], cl(dir[1], -0.45, 0.7), dir[2]]);
         var tipP = vmad(SR, dir, 0.69), palmP = vnorm(vadd([0, -1, 0], vscl(Lw, 0.55))), poleP = vnorm(vadd([0, -1, 0], vscl(Lw, -0.7)));
-        var dO = vnorm(vadd(vadd(vscl(dir, 0.6), vscl(Fw, 0.4)), [0, -0.5, 0])), tipO = vmad(SR, dO, 0.6), palmO = vnorm(vadd([0, 1, 0], vscl(Lw, 0.45))), poleO = vnorm(vadd([0, -1, 0], vscl(Lw, -0.6)));
+        var dO = vnorm(vadd(vadd(vscl(dir, 0.6), vscl(Fw, 0.4)), [0, -0.5, 0])), tipO = vadd(vmad(SR, dO, 0.6), [0, 0.03 * TALK.beat, 0]), palmO = vnorm(vadd([0, 1, 0], vscl(Lw, 0.45))), poleO = vnorm(vadd([0, -1, 0], vscl(Lw, -0.6)));
         var arc = vscl(vsub(vscl(Lw, -1), [0, 0, 0]), 0.06 * sin(PI * mx(gw, go)));
         tip = vadd(vlerp(vlerp(tip, tipO, go), tipP, gw), arc); palm = vnorm(vlerp(vlerp(palm, palmO, go), palmP, gw)); pole = vnorm(vlerp(vlerp(pole, poleO, go), poleP, gw));
       }
@@ -1702,6 +1725,13 @@
         var wv = GEST.wave, ph = reduced ? 0 : sin(TAU * 1.7 * t);
         var tipW = vadd(vmad(vmad(SR, [0, 1, 0], 0.5), Fw, 0.26), vscl(Lw, -0.14 + 0.11 * ph));
         tip = vlerp(tip, tipW, wv); palm = vnorm(vlerp(palm, vnorm(vadd(Fw, vscl(Lw, 0.35 * ph))), wv)); pole = vnorm(vlerp(pole, vnorm(vadd([0, -1, 0], vscl(Lw, -0.8))), wv));
+      }
+      // speaking, standing: the left hand beats time, palm up, in front of the belt
+      var bw = b.mode === 'stand' && b.arrived && !reduced ? 0.8 * TALK.amp * (1 - GEST.bow) * (1 - GEST.wave) : 0;
+      if (bw > 0.001) {
+        var wrB = vadd(vmad(vmad(vmad(SL, Fw, 0.30 + 0.03 * TALK.beat), [0, 1, 0], -0.33 + 0.05 * TALK.beat), Lw, 0.06), [0, 0, 0]);
+        wr = vlerp(wr, wrB, bw); hq = qslerp(hq, qaim([0, 0, 1], vnorm(vadd(Fw, [0, -0.25, 0])), [0, 1, 0], vnorm(vadd([0, -1, 0], vscl(Lw, 0.25)))), bw);
+        poleL = vnorm(vlerp(poleL, vnorm(vadd(vadd(vscl(Fw, -0.3), vscl(Lw, 0.9)), [0, -0.4, 0])), bw));
       }
       // hands on the thighs: seated, and pushing up from them while rising (or lowering himself)
       var thW = b.mode === 'seated' ? 1 : (b.mode === 'rise' || b.mode === 'sit') ? 1 - sstep(0.45, 0.8, b.u) : 0;
@@ -1753,6 +1783,7 @@
       function work() { lower(); if (b === 'table') { s.push({ fn: 'pick', d: 0.75, end: function () { st.brush = 'hand'; brushTw = { to: 'hand', t0: now, d: 0.22 }; } }); b = 'hand'; } s.push({ fn: 'work', d: 0.9 }); }
       if (name === 'rotate') name = 'present';
       if (name === 'work') work();
+      else if (name === 'indicate') { if (m !== 'hand') stow(); s.push({ fn: 'indicate', d: 0.7, o: o }); }
       else if (name === 'lift') lift();
       else if (name === 'hold' || name === 'present' || name === 'point') { lift(); s.push({ fn: name, d: name === 'point' ? 0.75 : 0.85, o: o }); }
       else if (name === 'lower') { lower(); if (o.work !== false) work(); }
@@ -1764,6 +1795,7 @@
     var pendingPose = null;
     function request(name, o) {
       o = o || {}; if (o.toward) present = o.toward.slice();
+      if (name === 'indicate') indT0 = now;
       // bench work and the mask ceremony need him seated at the bench: keep the latest request until he is
       if (name !== 'free' && !BODY.seatedStill()) { if (!plan.call(null, name === 'rotate' ? 'present' : name, o)) return false; pendingPose = [name, o]; return true; }
       var s = plan(name, o); if (!s) return false;
@@ -1808,6 +1840,8 @@
       GEST.wave += ((fg === 'wave' && still ? 1 : 0) - GEST.wave) * kG;
       GEST.bow += ((fg === 'bow' && still ? 1 : 0) - GEST.bow) * kG * 0.7;
       TALK.amp += (TALK.want - TALK.amp) * (reduced ? 1 : 1 - exp(-dtB * 9));
+      if (reduced) TALK.beat = 0; else { TALK.ph += dtB * (1.15 + 0.35 * sin(0.7 * now)); TALK.beat = TALK.amp * pow(mx(0, sin(TAU * TALK.ph)), 3); }
+      wtClock += dtB * (1 - 0.97 * sstep(0.2, 0.5, TALK.amp));       // between strokes while he talks: the brush lifts and waits
       GEST.eye = ge >= 0 && ge < 1.9 ? 1 : 0;
       var Lg = BS.legs;
       put(N.pelvis, BS.pel); put(N.thighL, Lg[0].thigh); put(N.shinL, Lg[0].shin); put(N.bootL, Lg[0].boot);
@@ -1845,7 +1879,7 @@
       if (painting) pitch *= 0.62;                      // the eyes (and the lids that follow them) carry part of the downward look
       if (TALK.amp > 0.002) {                              // talking: a small nod and sway (none in reduced motion)
         var ta = reduced ? 0 : TALK.amp;
-        pitch += ta * (1.7 * sin(TAU * 1.7 * now) + 1.1 * sin(TAU * 2.9 * now + 0.5)); yaw += ta * 1.5 * sin(TAU * 0.6 * now + 1);
+        pitch += ta * (4.0 * TALK.beat + 1.2 * sin(TAU * 1.7 * now)); yaw += ta * 3 * sin(TAU * 0.45 * now + 1);
       }
       pitch += GEST.bow * 16;
       var H = tmul(Hp, T([0, 0, 0], qeul([pitch, yaw, -yaw * 0.1 + (painting ? 3 : 0)])));
@@ -1914,6 +1948,7 @@
         }
         if (c.path && c.path.length) {
           var end = c.path[c.path.length - 1], face = c.yaw != null ? c.yaw * D2R : null;
+          baseFace = face;
           if (c.instant || reduced) { BODY.place(end[0], end[1], face != null ? face : BS.yaw); flushTo(); return true; }
           if (BS.mode !== 'stand') request('free', {});
           pendingPose = null;
@@ -1927,6 +1962,16 @@
       talk: function (on) { TALK.want = on ? 1 : 0; return true; },
       gesture: function (name, target) {
         GEST.force = name || null;
+        // a target far round to his left cannot be reached with the right arm: step round toward it in place
+        // (never more than 60 degrees away from where he faces the visitor), or back to the visitor
+        if (baseFace != null && BS.mode === 'stand' && BS.arrived) {
+          var want = baseFace;
+          if (name === 'point' && target && target.length === 3) {
+            var yt = atan2(target[0] - BS.x, target[2] - BS.z), rel = wrapR(yt - baseFace);
+            if (abs(rel) > 40 * D2R) want = baseFace + cl(wrapR(yt - 25 * D2R * (rel > 0 ? 1 : -1) - baseFace), -60 * D2R, 60 * D2R);
+          }
+          BODY.face(wrapR(want));
+        }
         if (name === 'point' && target && target.length === 3) { var same = GEST.point && vlen(vsub(target, GEST.point)) < 1e-4; if (!same) { GEST.point = target.slice(); GEST.t0 = -1; } }
         return true;
       },
@@ -1945,7 +1990,7 @@
   VG.ready = false;
   function later(name) { return function () { var a = arguments; if (RIG) return RIG[name].apply(null, a); pendingCalls.push([name, a]); return name === 'state' ? { pose: 'work', feature: null, handPoint: null } : null; }; }
   VG.talk = later('talk'); VG.gesture = later('gesture'); VG.pose = later('pose'); VG.point = later('point'); VG.anchor = later('anchor'); VG.state = later('state'); VG.shot = later('shot'); VG._debug = later('_debug'); VG.guide = later('guide'); VG.body = later('body');
-  VG.features = Object.keys(FEAT); VG.poses = ['work', 'lift', 'hold', 'present', 'rotate', 'point', 'lower', 'rest'];
+  VG.features = Object.keys(FEAT); VG.poses = ['work', 'lift', 'hold', 'present', 'rotate', 'point', 'indicate', 'lower', 'rest'];
   function define(fn) { if (root.ArtisanRoom && root.ArtisanRoom.define) root.ArtisanRoom.define(fn); else (root.__artisanRoomQueue = root.__artisanRoomQueue || []).push(fn); }
   define(function (A) {
     var B = build(A), rig = makeRig(A, B);

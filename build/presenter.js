@@ -67,6 +67,9 @@
     '#hud{left:50%;transform:translateX(-50%);bottom:max(12px,1.6vh);width:min(1040px,66vw);background:rgba(23,16,13,.86);border:1px solid #e3b34d;border-radius:8px;padding:9px 14px 10px}' +
     '#pv-cap{display:flex;gap:12px;align-items:baseline;min-height:2.7em}' +
     '.pv-cap-l{flex:0 0 auto;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#e3b34d}' +
+    '.pv-cap-l::after{content:"";display:inline-block;width:.55em;height:.55em;margin-left:.45em;border-radius:50%;background:#e3b34d;opacity:.25}' +
+    '#hud.talking .pv-cap-l::after{animation:pv-talk .9s ease-in-out infinite}' +
+    '@keyframes pv-talk{50%{opacity:1;transform:scale(1.2)}}' +
     '.pv-cap-t{margin:0;font-size:clamp(16px,.95vw + 5px,24px);line-height:1.3;color:#fbf0d8}' +
     '.pv-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}' +
     '.pv-ctl button,#pv-show{font:600 14px/1 Georgia,serif;background:#a9291d;color:#fff;border:0;padding:9px 14px;min-height:36px;border-radius:4px;cursor:pointer}' +
@@ -84,7 +87,7 @@
     '#pv-cap{min-height:0;flex-direction:column;gap:3px}.pv-cap-t{font-size:15px}' +
     '.pv-ctl{gap:5px;margin-top:6px}.pv-ctl .sp{display:none}.pv-ctl button{padding:8px 7px;font-size:12px}}' +
     '.pv-strip-mobile{display:none;align-items:center;gap:8px}' +
-    '@media (prefers-reduced-motion:reduce){.pv-head.swap,.pv-strip li.pulse{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.pv-head.swap,.pv-strip li.pulse{animation:none}#hud.talking .pv-cap-l::after{animation:none;opacity:1}}';
 
   var style = doc.createElement('style'); style.id = 'pv-style'; style.textContent = CSS; doc.head.appendChild(style);
 
@@ -186,18 +189,27 @@
     var info = AT && AT.beatInfo ? AT.beatInfo(b[0], b[1]) : null, f = info ? (portrait() ? info.tall : info.wide) : null;
     return f && typeof f !== 'string' ? f : null;
   }
+  // 'x:<exhibit>' (Exhibits.P) | 'p:<room point>' (AirType.point) | 'm:<mask feature>' (handled at the bench)
+  function aimPoint(a) {
+    if (!a) return null;
+    var k = a.slice(0, 2), n = a.slice(2);
+    return k === 'x:' ? (root.Exhibits && root.Exhibits.P && root.Exhibits.P[n]) || null : k === 'p:' ? (AT && AT.point ? AT.point(n) : null) : null;
+  }
   function perform(part, b) {
     if (!VG) return;
-    var s = vgState(), seated = !!(s && s.body && s.body.mode === 'seated');
+    var s = vgState(), seated = !!(s && s.body && s.body.mode === 'seated'), p = aimPoint(part.aim);
     try {
-      if (seated) {                              // at the bench the pose library owns his arms: only the mask ceremony points
+      if (seated) {                              // at the bench the pose library owns his arms: 'm:' points at the mask in his hand, 'x:'/'p:' indicates it across the room
         if (part.aim.indexOf('m:') === 0) { VG.pose('point', { feature: part.aim.slice(2), toward: FACING_VIEWER }); if (G && G.forgetPose) G.forgetPose(); }
-      } else if (part.g === 'point') VG.gesture('point', beatPoint(b));
+        else if (p) { VG.pose('indicate', { at: p, toward: FACING_VIEWER }); if (G && G.forgetPose) G.forgetPose(); }
+      } else if (part.g === 'point') VG.gesture('point', p || beatPoint(b));
       else VG.gesture(part.g);
+      if (p && AT && AT.aim) AT.aim(p);          // the leader line goes where his hand goes
       VG.talk(true);
+      hud.classList.add('talking');
     } catch (e) { /* the caption still says it */ }
   }
-  function silence() { try { if (VG) { VG.talk(false); } } catch (e) { /* ignore */ } }
+  function silence() { try { if (VG) { VG.talk(false); } } catch (e) { /* ignore */ } hud.classList.remove('talking'); }
 
   async function runBeat(b, tok) {
     var t0 = Date.now(), pr = partsOf(b), last = T.index() === T.count - 1;
@@ -207,6 +219,8 @@
       var p = pr.parts[i];
       if (i && !(await sleep(reduced() ? 120 : 250, tok))) return;
       setCaption(p.text);
+      var pi = i - (pr.parts[0] && pr.parts[0].handoff ? 1 : 0);      // the script's part index (the handoff line does not count)
+      if (pi >= 0) { if (AT && AT.part) AT.part(pi); if (root.Exhibits && Exhibits.setPart) Exhibits.setPart(b[0], b[1], pi); }
       perform(p, b);
       if (!(await sleep(estimate(p.text), tok))) return;
       silence();

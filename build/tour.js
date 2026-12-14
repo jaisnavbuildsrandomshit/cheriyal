@@ -55,7 +55,7 @@
     // s11 stays on the counter's goods and scales but steps back far enough to keep the guide behind it
     s11: { eye: [1.3, 1.62, 2.7], target: [2.45, 1.18, 4.5], fov: 44 },
     // s03 step 3 tilts down to the river basin; s05 steps 2-3 pull back to the painter and the board (steps 0-1 keep the held-mask rig shot); s10 frames the price ladder and the scales
-    s03: { steps: { 3: { eye: [-0.6, 1.5, -2.0], target: [-1.1, 0.6, -4.2], fov: 44 } } },
+    s03: { steps: { 3: { eye: [-0.6, 1.5, -2.0], target: [-1.1, 1.0, -4.2], fov: 50 } } },
     s05: { steps: { 2: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 }, 3: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 } } },
     s10: { eye: [0.75, 1.6, 2.0], target: [2.9, 1.3, 3.9], fov: 48 }
   };
@@ -146,7 +146,22 @@
       }
       return false;
     }
-    return { grid: grid, clr: clr, plan: plan, occluded: occluded, segMin: segMin };
+    // the same test with a fat ray: a 2 cm step, and the 3x3 cells around every sample (a thin post across his face
+    // cannot hide in the gaps of a thin ray)
+    function occludedFat(E, p) {
+      if (!grid()) return false;
+      var dx = p[0] - E[0], dz = p[2] - E[2], L = Math.hypot(dx, dz), n = Math.ceil(L / 0.02);
+      for (var q = 1; q < n; q++) {
+        var t = q / n, x = E[0] + dx * t, z = E[2] + dz * t; if (Math.hypot(x - p[0], z - p[2]) < 0.3) break;
+        var ci = Math.floor((x - F.x0) / F.cell), cj = Math.floor((z - F.z0) / F.cell), y = E[1] + (p[1] - E[1]) * t;
+        for (var di = -1; di <= 1; di++) for (var dj = -1; dj <= 1; dj++) {
+          var ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= F.nx || jj >= F.nz) continue;
+          var k = jj * F.nx + ii; if (F.top[k] > 0.12 && y <= F.top[k] && y >= F.bot[k] - 0.01) return true;
+        }
+      }
+      return false;
+    }
+    return { grid: grid, clr: clr, plan: plan, occluded: occluded, occludedFat: occludedFat, segMin: segMin };
   })();
 
   // ------------------------------------------------------------------ guide: standing spots
@@ -161,14 +176,14 @@
     var W = window.innerWidth, H = window.innerHeight, key = id + ':' + W + 'x' + H;
     if (key in spotCache) return spotCache[key];
     if (FIXED[id]) { var E = eyeOf(id, 0), fx = FIXED[id]; return (spotCache[key] = { x: fx[0], z: fx[1], face: Math.atan2(E[0] - fx[0], E[2] - fx[1]), score: 0 }); }
-    var s = chooseSpotWith(id, false) || chooseSpotWith(id, true);
+    var s = chooseSpotWith(id, false, true) || chooseSpotWith(id, false, false) || chooseSpotWith(id, true, false);
     spotCache[key] = s;
     return s;
   }
   var WHY = {};
-  function chooseSpotWith(id, relaxed) {
+  function chooseSpotWith(id, relaxed, fat) {
     var W = window.innerWidth, H = window.innerHeight;
-    WHY = { behind: 0, head: 0, chest: 0, relaxed: relaxed }; window.__spotWhy = window.__spotWhy || {}; window.__spotWhy[id + (relaxed ? '*' : '')] = WHY;
+    WHY = { behind: 0, head: 0, chest: 0, fat: 0, relaxed: relaxed }; window.__spotWhy = window.__spotWhy || {}; window.__spotWhy[id + (relaxed ? '*' : fat ? '#' : '')] = WHY;
     var room = window.__room; if (!room || !room.projectStop || !Nav.grid()) return null;
     var n = stepsOf(id), ks = n ? [0, n] : [0], feats = [], k;
     for (k = 0; k <= n; k++) { var f0 = featureOf(id, k); if (f0) feats.push(f0); }
@@ -189,8 +204,16 @@
           var p = [x + SAMP[s][0], SAMP[s][1], z + SAMP[s][2]]; q = room.projectStop(id, ks[c], p);
           if (!q || q.depth < 0.4) { bad = true; break; }
           minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
-          var inside = q.x > W * 0.03 && q.x < W * 0.97 && q.y > H * 0.03 && q.y < H * 0.97 && !Nav.occluded(q.eye, p);
+          var inside = q.x > W * 0.03 && q.x < W * 0.97 && q.y > H * 0.03 && q.y < H * 0.97 && !(fat && s >= 3 ? Nav.occludedFat(q.eye, p) : Nav.occluded(q.eye, p));
+          if (fat && s >= 5 && !inside) { bad = true; WHY.fat++; break; }                  // both head samples must be seen
           if (inside) { vis++; if (s >= 5) { headOK = true; if (q.x < freeX && q.y < freeY) headFree = true; } if (s === 3 || s === 4) chestOK = true; }
+        }
+        if (fat && !bad) {                                        // two more at head height, 12 cm either side of the line of sight
+          var ex = x - eyes[c][0], ez = z - eyes[c][2], el = Math.hypot(ex, ez) || 1;
+          for (var sd = -1; sd <= 1 && !bad; sd += 2) {
+            var pp = [x - ez / el * 0.12 * sd, 1.7, z + ex / el * 0.12 * sd], qq = room.projectStop(id, ks[c], pp);
+            if (!qq || Nav.occludedFat(qq.eye, pp)) { bad = true; WHY.fat++; }
+          }
         }
         if (relaxed && c > 0 && !bad && vis >= 1) { headOK = true; chestOK = true; }
         if (bad || !headOK || (!chestOK && !relaxed)) { WHY[bad ? 'behind' : !headOK ? 'head' : 'chest']++; bad = true; break; }
