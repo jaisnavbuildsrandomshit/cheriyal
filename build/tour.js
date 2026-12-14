@@ -297,7 +297,8 @@
       if (last.id !== id || !last.spot) return true;            // nothing to wait for (no spot found)
       return b.mode === 'stand' && b.arrived && Math.hypot(b.x - last.spot.x, b.z - last.spot.z) < 0.25;
     }
-    return { register: register, set: set, keepouts: keepouts, debug: debug, nav: Nav, chooseSpot: chooseSpot, present: present };
+    function forgetPose() { poseKey = ''; }                      // the presenter changed his pose: let the next beat re-request its own
+    return { register: register, set: set, keepouts: keepouts, debug: debug, nav: Nav, chooseSpot: chooseSpot, present: present, forgetPose: forgetPose };
   })();
 
   // ------------------------------------------------------------------ mount
@@ -314,6 +315,8 @@
   function idOf(n) { return beats[clamp(n, 0, beats.length - 1)]; }
 
   // Compatibility handle for the rehearsal script.
+  var listeners = { beat: [], reveal: [] };
+  function emit(k, a, b) { listeners[k].forEach(function (f) { try { f(a, b); } catch (e) { if (window.console) console.warn('[tour]', e); } }); }
   window.Deck = { scenes: STOPS.map(function (s) { return { id: s[0], steps: s[1] }; }), current: { id: 's01', step: 0 } };
 
   function updateHud(n) {
@@ -324,7 +327,7 @@
     if (prevBtn) prevBtn.disabled = n === 0;
     if (nextBtn) nextBtn.disabled = n === beats.length - 1;
     history.replaceState(null, '', '#' + b[0] + (b[1] ? '.' + b[1] : ''));
-    showHud();
+
   }
 
   // Words appear once the camera has arrived.
@@ -338,6 +341,7 @@
       // A cap keeps the words from ever being held back for long (30 s), and reduced motion never waits.
       if (room && !room.fallback && !reducedOn() && !Guide.present(b[0]) && now() - started < 30000) { poll = requestAnimationFrame(tick); return; }
       if (AT) AT.enter(b[0], b[1]);
+      emit('reveal', i, b);
     }
     poll = requestAnimationFrame(tick);
   }
@@ -353,6 +357,7 @@
     if (room) room.seek(b[0], b[1], fly);
     Guide.set(b[0], b[1], !fly);
     updateHud(i);
+    emit('beat', i, b);
     reveal(b, gen);
   }
 
@@ -385,29 +390,19 @@
   }
   window.addEventListener('hashchange', function () { var k = indexOfHash(); if (k >= 0) go(k, false); });
 
-  // ------------------------------------------------------------------ control bar: Read button, auto-hide
-  var hud = document.getElementById('hud');
-  if (hud) {
-    var style = document.createElement('style');
-    style.textContent = '#hud button:disabled{opacity:.45;cursor:default}' +
-      '@media (max-width:640px){#hud{left:8px;right:8px;bottom:8px;max-width:none;padding:8px 10px;text-align:center;font-size:13px}#hud small{display:none}#hud div+div{margin-top:5px!important}#hud button{padding:7px 12px}}';
-    document.head.appendChild(style);
-    if (!document.getElementById('read')) {
-      var readBtn = document.createElement('button');
-      readBtn.id = 'read'; readBtn.type = 'button'; readBtn.textContent = 'Read (R)';
-      readBtn.onclick = function () { if (AT) AT.toggleReader(idOf(i)[0]); };
-      var rows = hud.querySelectorAll('div');
-      (rows[1] || hud).appendChild(readBtn);
-    }
-  }
-  var hideTimer = 0;
-  function showHud() {
-    if (!hud) return;
-    hud.style.opacity = '1'; hud.style.transition = 'opacity .4s ease';
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { if (!hud.contains(document.activeElement)) hud.style.opacity = '0.12'; }, 3200);
-  }
-  ['mousemove', 'keydown', 'touchstart', 'pointerdown', 'focusin'].forEach(function (ev) { window.addEventListener(ev, showHud, { passive: true }); });
+  // ------------------------------------------------------------------ the presenter layer (presenter.js) drives the UI
+  // Tour: navigation + events for the presenter. 'beat' fires at once on every move; 'reveal' fires when the camera
+  // has settled and the guide is in place (he starts speaking then), right after the floating words enter.
+  window.Tour = {
+    beats: beats, count: beats.length, index: function () { return i; },
+    go: function (n, animate) { go(n, animate !== false); },
+    next: function () { go(i + 1, true); }, prev: function () { go(i - 1, true); },
+    on: function (k, f) { if (listeners[k]) listeners[k].push(f); },
+    read: function () { if (AT) AT.toggleReader(idOf(i)[0]); },
+    settledNow: function () { return !room || room.fallback || (room.settled && Guide.present(idOf(i)[0])); },
+    reduced: reducedOn
+  };
+  var hud = null;
 
   // ------------------------------------------------------------------ no-WebGL fallback: readable static page
   function buildStaticFallback() {
@@ -416,7 +411,7 @@
     document.documentElement.style.height = document.body.style.height = 'auto';
     var air = document.querySelector('.at-layer');
     if (air) air.style.display = 'none';
-    if (hud) hud.style.display = 'none';
+    ['hud', 'pv-top'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
     var main = document.createElement('main');
     main.id = 'at-fallback'; main.className = 'at-fallback at-reader-page';
     main.style.cssText = 'max-width:760px;margin:0 auto;padding:40px 20px 80px;font:16px/1.6 Georgia,serif;color:#f4ead7;overflow-wrap:anywhere';
@@ -429,6 +424,7 @@
   }
 
   // ------------------------------------------------------------------ boot: deep link, settled, no flight
+  if (window.Presenter && window.Presenter.attach) window.Presenter.attach(window.Tour, Guide);
   var start = indexOfHash();
   i = start >= 0 ? start : 0;
   if (AT) AT.setReduced(reducedOn());

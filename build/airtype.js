@@ -215,21 +215,23 @@
   function clearTimers() { timers.forEach(function (t) { root.clearTimeout(t); }); timers = []; }
   function spoken(b) { return [b.lead, b.body, b.q].filter(Boolean).join('. ').replace(/([.?!])\./g, '$1'); }
 
+  // The presenter layer owns a top bar (#pv-top) and a bottom caption/controls bar (#hud): the words stay clear of both.
+  function insets(H) {
+    var t = doc.getElementById('pv-top'), h = doc.getElementById('hud');
+    var tb = t && t.offsetHeight ? t.getBoundingClientRect().bottom : 0, hb = h && h.offsetHeight ? h.getBoundingClientRect().top : H;
+    return { top: tb, bottom: hb };
+  }
   function rectFor(zone, W, H, h) {
-    var portrait = W / H < 0.8;
+    var portrait = W / H < 0.8, ins = insets(H);
     if (portrait) {
-      var hud = doc.getElementById('hud'), foot = hud && hud.offsetHeight ? H - hud.getBoundingClientRect().top : 0;
-      return { left: 14, width: W - 28, top: zone === 'top' ? 10 : Math.max(10, H - foot - 12 - h), align: 'center' };
+      return { left: 14, width: W - 28, top: zone === 'top' ? ins.top + 8 : Math.max(ins.top + 8, ins.bottom - 12 - h), align: 'center' };
     }
     var side = Math.max(20, W * 0.028), wr = Math.min(480, Math.max(260, W * 0.33)), wl = Math.min(540, Math.max(260, W * 0.36));
-    var foot2 = Math.max(16, H * 0.04);
-    if (zone === 'tl') return { left: side, width: wl, top: H * 0.055, align: 'left' };
-    if (zone === 'bl') return { left: side, width: wl, top: H - foot2 - h, align: 'left' };
-    if (zone === 'br') {
-      var hud2 = doc.getElementById('hud'), ceil = hud2 && hud2.offsetHeight ? hud2.getBoundingClientRect().top - 14 : H - foot2;
-      return { left: W - side - wr, width: wr, top: Math.max(H * 0.05, Math.min(H * 0.56, ceil - h)), align: 'right' };
-    }
-    return { left: W - side - wr, width: wr, top: H * 0.065, align: 'right' };
+    var topY = Math.max(H * 0.055, ins.top + 10), ceil = ins.bottom - 14;
+    if (zone === 'tl') return { left: side, width: wl, top: topY, align: 'left' };
+    if (zone === 'bl') return { left: side, width: wl, top: Math.max(topY, ceil - h), align: 'left' };
+    if (zone === 'br') return { left: W - side - wr, width: wr, top: Math.max(topY, Math.min(H * 0.56, ceil - h)), align: 'right' };
+    return { left: W - side - wr, width: wr, top: Math.max(H * 0.065, ins.top + 10), align: 'right' };
   }
   function overlap(r, h, circles) {
     var sum = 0;
@@ -365,6 +367,7 @@
       else root.setTimeout(function () { if (mine === serial) clearWords(); }, 320);
     },
     current: function () { return cur; },
+    relayout: function () { layout(); },
     title: function (id) { return STOP_TITLE[id] || id; },
     beatInfo: function (id, step) { return B[id + '.' + step] || null; },
     sourcesFor: sourcesFor,
