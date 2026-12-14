@@ -10,12 +10,12 @@
      A path that cannot be found is not walked: he stays and gestures from where he is.
    - Standing spots are scored against each stop's settled camera (room.projectStop): head
      and chest in frame and unoccluded, beside the exhibits rather than in front of them, on
-     open floor, a stride or so from the main exhibit. Bench stops (s01z, s02, s04, s05) seat
+     open floor, a stride or so from the main exhibit. Bench stops (s02, s04, s05) seat
      him at his own chair, which never moves.
 */
 (function () {
   'use strict';
-  var STOPS = [['s01', 3], ['s01z', 0], ['s02', 4], ['s04', 5], ['s05', 3], ['s05z', 0], ['s03', 3], ['s06', 3], ['s07', 3], ['s07z', 0], ['s08', 4], ['s09', 4], ['s10', 4], ['s11', 4], ['s11z', 0], ['s13', 7], ['s14', 0]];
+  var STOPS = [['s01', 3], ['s02', 4], ['s03', 3], ['s04', 5], ['s05', 3], ['s06', 3], ['s07', 3], ['s08', 4], ['s09', 4], ['s10', 4], ['s11', 4], ['s12', 7], ['s13', 6], ['s13c', 3], ['s14', 0]];
   var beats = [];
   STOPS.forEach(function (s) { for (var k = 0; k <= s[1]; k++) beats.push([s[0], k]); });
 
@@ -29,12 +29,12 @@
   var AT = window.AirType;
 
   // ------------------------------------------------------------------ guide: where he goes
-  var SEATED = { s01z: 1, s02: 1, s04: 1, s05: 1 };
+  var SEATED = { s02: 1, s04: 1, s05: 1 };
   // At the bench: [pose, turn of the mask in degrees]. Pointing only where the words name a part.
   var BENCH = {
-    s01z: [['present', 26]],
     s02: [['work'], ['work'], ['work'], ['present', 20], ['hold', 12]],
-    s04: [['present', 26], ['hold', 10], ['hold', -8], ['point', 'crown'], ['hold', 16], ['present', 30]]
+    s04: [['present', 26], ['hold', 10], ['hold', -8], ['point', 'crown'], ['hold', 16], ['present', 30]],
+    s05: [['present', 26], ['present', 20], ['present', 30], ['hold', 12]]
   };
   var FACING_VIEWER = [-0.65, 1.32, 3.21];                     // the direction the painter module assumes at the bench
   // s01: he waits on the veranda beside his door (the doorway itself stays clear: it is the exhibit);
@@ -43,22 +43,28 @@
     s01: function (x, z) { return z > 6.45 && z < 8.6 && Math.abs(x) > 0.8 && Math.abs(x) < 2.4; },
     s14: function (x, z) { return z > 6.8 && z < 10.4; }
   };
+  // a guide spot fixed by hand (an aisle spot in front of the camera, clear of the worktable)
+  var FIXED = { s13c: [0.15, 0.6] };
   function inRoom(x, z) { return z < 5.65; }
-  // Four shots are pulled back a little so the guide fits beside the thing he is explaining.
+  // Several shots are pulled back a little so the guide fits beside the thing he is explaining.
   var SHOTS = {
     s06: { eye: [-0.95, 1.55, -2.35], target: [-1.15, 1.75, -5.95], fov: 44 },
     s07: { eye: [-0.05, 1.45, -1.75], target: [-1.55, 0.45, -4.3], fov: 46 },
     s08: { eye: [0.75, 1.6, -2.75], target: [3.45, 1.55, -4.15], fov: 44 },
     s09: { eye: [0.45, 1.55, -0.3], target: [3.4, 1.15, -1.45], fov: 46 },
     // s11 stays on the counter's goods and scales but steps back far enough to keep the guide behind it
-    s11: { eye: [1.3, 1.62, 2.7], target: [2.45, 1.18, 4.5], fov: 44 }
+    s11: { eye: [1.3, 1.62, 2.7], target: [2.45, 1.18, 4.5], fov: 44 },
+    // s03 step 3 tilts down to the river basin; s05 steps 2-3 pull back to the painter and the board (steps 0-1 keep the held-mask rig shot); s10 frames the price ladder and the scales
+    s03: { steps: { 3: { eye: [-0.6, 1.5, -2.0], target: [-1.1, 0.6, -4.2], fov: 44 } } },
+    s05: { steps: { 2: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 }, 3: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 } } },
+    s10: { eye: [0.75, 1.6, 2.0], target: [2.9, 1.3, 3.9], fov: 48 }
   };
   var R_BODY = 0.3, R_SPOT = 0.36;
 
   // ------------------------------------------------------------------ walkable floor: A* + string pulling
   var Nav = (function () {
     var F = null;
-    function grid() { if (!F && window.__room && window.__room.floor) { try { F = window.__room.floor(); } catch (e) { F = null; } } return F; }
+    function grid() { if (!F && window.__room && window.__room.floor) { try { F = window.Exhibits && Exhibits.withAllShown ? Exhibits.withAllShown(function () { return window.__room.floor({ force: true }); }) : window.__room.floor(); } catch (e) { F = null; } } return F; }
     function cellOf(x, z) { var i = Math.floor((x - F.x0) / F.cell), j = Math.floor((z - F.z0) / F.cell); return i < 0 || j < 0 || i >= F.nx || j >= F.nz ? -1 : j * F.nx + i; }
     function clr(x, z) { if (!grid()) return 0; var k = cellOf(x, z); return k < 0 ? 0 : F.dist[k]; }
     function xzOf(k) { return [F.x0 + (k % F.nx + 0.5) * F.cell, F.z0 + (Math.floor(k / F.nx) + 0.5) * F.cell]; }
@@ -154,6 +160,7 @@
   function chooseSpot(id) {
     var W = window.innerWidth, H = window.innerHeight, key = id + ':' + W + 'x' + H;
     if (key in spotCache) return spotCache[key];
+    if (FIXED[id]) { var E = eyeOf(id, 0), fx = FIXED[id]; return (spotCache[key] = { x: fx[0], z: fx[1], face: Math.atan2(E[0] - fx[0], E[2] - fx[1]), score: 0 }); }
     var s = chooseSpotWith(id, false) || chooseSpotWith(id, true);
     spotCache[key] = s;
     return s;
@@ -165,6 +172,7 @@
     var room = window.__room; if (!room || !room.projectStop || !Nav.grid()) return null;
     var n = stepsOf(id), ks = n ? [0, n] : [0], feats = [], k;
     for (k = 0; k <= n; k++) { var f0 = featureOf(id, k); if (f0) feats.push(f0); }
+    if (window.Exhibits && Exhibits.pointsFor) Exhibits.pointsFor(id).forEach(function (p) { feats.push(p); });
     if (!feats.length) return null;
     var F0 = feats[0], eyes = ks.map(function (kk) { return eyeOf(id, kk); }), region = REGION[id] || inRoom, best = null, tall = portrait(), seen = 0;
     var freeX = !tall && W / H > 1.15 ? W * 0.58 : W, freeY = tall ? H * 0.55 : H;
@@ -381,10 +389,12 @@
   if (nextBtn) nextBtn.onclick = function () { go(i + 1, true); };
   if (prevBtn) prevBtn.onclick = function () { go(i - 1, true); };
 
+  var ALIAS = { s01z: 's02', s05z: 's03', s07z: 's08', s11z: 's13' };      // the dropped act dividers
   function indexOfHash() {
     var m = /^#([a-z0-9]+)(?:\.(\d+))?$/i.exec(location.hash || '');
     if (!m) return -1;
     var id = m[1].toLowerCase(), step = +(m[2] || 0);
+    id = ALIAS[id] || id;
     var k = beats.findIndex(function (b) { return b[0] === id && b[1] === step; });
     return k >= 0 ? k : beats.findIndex(function (b) { return b[0] === id; });
   }
