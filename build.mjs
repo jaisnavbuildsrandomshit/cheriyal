@@ -8,13 +8,14 @@ const shell = readFileSync('build/shell.html', 'utf8');
 let out = '';
 for (const f of ORDER) {
   const p = 'build/' + f;
-  if (!existsSync(p)) continue;
+  if (!existsSync(p)) throw Error('Missing tour module ' + p);
   const src = readFileSync(p, 'utf8').trim();
-  if (!src) continue;
+  if (!src) throw Error('Empty tour module ' + p);
   if (/<\/script/i.test(src)) throw new Error(f + ': contains a closing script tag');
   out += `<script>/* ${f} */\n${src}\n</script>\n`;
 }
 
+if (out.includes("89%") || out.includes("20 million")) throw Error("Excluded figure in tour");
 const html = shell.replace('<!--@scripts-->', out);
 // NEVER write ./index.html: that is the slide deck. The 3D tour lives at vangogh/index.html.
 mkdirSync('vangogh', { recursive: true });
