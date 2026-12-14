@@ -91,7 +91,7 @@
     '.pv-mid .pv-strip-row{display:none}.pv-right .pv-strip-mobile{display:flex}' +
     '#hud{left:8px;right:8px;width:auto;transform:none;bottom:8px;padding:7px 10px 8px}' +
     '#pv-cap{min-height:0;flex-direction:column;gap:3px}.pv-cap-t{font-size:15px}' +
-    '.pv-ctl{gap:6px;margin-top:6px}.pv-ctl button{padding:8px 10px;font-size:13px}}' +
+    '.pv-ctl{gap:5px;margin-top:6px}.pv-ctl .sp{display:none}.pv-ctl button{padding:8px 7px;font-size:12px}}' +
     '.pv-strip-mobile{display:none;align-items:center;gap:8px}' +
     '@media (prefers-reduced-motion:reduce){.pv-head.swap,.pv-strip li.pulse{animation:none}}';
 
@@ -148,7 +148,7 @@
     spnameEl.textContent = nm || (id === 's14' ? 'Appendix' : 'Act opener');
     var steps = 0; T.beats.forEach(function (x) { if (x[0] === id) steps++; });
     stepT.textContent = 'Step ' + (step + 1) + ' / ' + steps;
-    mobAct.textContent = pad2(ORDER.indexOf(id) + 1) + '/' + ORDER.length + ' · ' + (steps > 1 ? 'step ' + (step + 1) + '/' + steps : meta[2]);
+    mobAct.textContent = pad2(ORDER.indexOf(id) + 1) + '/' + ORDER.length;
     while (pips.firstChild) pips.removeChild(pips.firstChild);
     for (var k = 0; k < steps; k++) { var p = doc.createElement('i'); if (k <= step) p.className = 'on'; pips.appendChild(p); }
     slots.forEach(function (li, i) {

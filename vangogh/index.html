@@ -8155,20 +8155,20 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
   var A1 = 'Act I · The craft', A2 = 'Act II · The people', A3 = 'Act III · The market', A4 = 'Act IV · The plan';
   var META = {
     s01: ['Prologue · Meet the craft', 'Cheriyal · Scrolls and masks', 'Opening', 'all'],
-    s01z: [A1, 'Act I', 'Act I · The craft', 0],
+    s01z: [A1, '', 'Act I · The craft', 0],
     s02: [A1, 'Concept 10 · Material and non-material culture', 'Material and non-material', 1],
     s04: [A1, 'Concept 18 · Syncretism', 'Syncretism', 2],
     s05: [A1, 'Concept 1 · Symbolism', 'Symbolism', 3],
-    s05z: [A2, 'Act II', 'Act II · The people', 0],
+    s05z: [A2, '', 'Act II · The people', 0],
     s03: [A2, 'Concept 2 · Imagined communities', 'Imagined communities', 4],
     s06: [A2, 'Concept 15 · Family as deep root', 'Family as deep root', 5],
     s07: [A2, 'Concept 6 · Cultural iceberg', 'Cultural iceberg', 6],
-    s07z: [A3, 'Act III', 'Act III · The market', 0],
+    s07z: [A3, '', 'Act III · The market', 0],
     s08: [A3, 'Concept 17 · Three kinds of diffusion', 'Three diffusions', 7],
     s09: [A3, 'Concept 8 · Glocalization', 'Glocalization', 8],
     s10: [A3, 'Concept 14 · Status symbols and reverse status', 'Status symbols', 9],
     s11: [A3, 'Concept 20 · Cross-cultural ethics', 'Cross-cultural ethics', 10],
-    s11z: [A4, 'Act IV', 'Act IV · The plan', 0],
+    s11z: [A4, '', 'Act IV · The plan', 0],
     s13: [A4, 'Summary · Future plan', 'Future plan and close', 'all'],
     s14: ['Reference · Sources & transparency', 'Appendix · Sources', 'Sources', 0]
   };
@@ -8217,7 +8217,7 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
     '.pv-mid .pv-strip-row{display:none}.pv-right .pv-strip-mobile{display:flex}' +
     '#hud{left:8px;right:8px;width:auto;transform:none;bottom:8px;padding:7px 10px 8px}' +
     '#pv-cap{min-height:0;flex-direction:column;gap:3px}.pv-cap-t{font-size:15px}' +
-    '.pv-ctl{gap:6px;margin-top:6px}.pv-ctl button{padding:8px 10px;font-size:13px}}' +
+    '.pv-ctl{gap:5px;margin-top:6px}.pv-ctl .sp{display:none}.pv-ctl button{padding:8px 7px;font-size:12px}}' +
     '.pv-strip-mobile{display:none;align-items:center;gap:8px}' +
     '@media (prefers-reduced-motion:reduce){.pv-head.swap,.pv-strip li.pulse{animation:none}}';
 
@@ -8263,7 +8263,7 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
   function updateCard(n, b) {
     var id = b[0], step = b[1], meta = META[id] || ['', '', id, 0], sv = meta[3], num = typeof sv === 'number' ? sv : 0, all = sv === 'all';
     var nm = num ? names[num - 1] : all ? 'All 10 speakers' : '';
-    var heading = (nm || meta[0]) + ' · ' + meta[1];
+    var heading = (nm || meta[0]) + (meta[1] ? ' \u00B7 ' + meta[1] : '');
     var sChanged = prevSpeaker !== String(sv);
     if (headEl.textContent !== heading) {
       headEl.textContent = heading;
@@ -8274,7 +8274,7 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
     spnameEl.textContent = nm || (id === 's14' ? 'Appendix' : 'Act opener');
     var steps = 0; T.beats.forEach(function (x) { if (x[0] === id) steps++; });
     stepT.textContent = 'Step ' + (step + 1) + ' / ' + steps;
-    mobAct.textContent = pad2(ORDER.indexOf(id) + 1) + '/' + ORDER.length + ' · ' + (steps > 1 ? 'step ' + (step + 1) + '/' + steps : meta[2]);
+    mobAct.textContent = pad2(ORDER.indexOf(id) + 1) + '/' + ORDER.length;
     while (pips.firstChild) pips.removeChild(pips.firstChild);
     for (var k = 0; k < steps; k++) { var p = doc.createElement('i'); if (k <= step) p.className = 'on'; pips.appendChild(p); }
     slots.forEach(function (li, i) {
