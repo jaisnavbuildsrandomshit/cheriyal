@@ -6,8 +6,11 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
 #hud{position:fixed;right:24px;bottom:24px;background:rgba(23,16,13,.82);border:1px solid #e3b34d;padding:12px 16px;border-radius:6px;max-width:340px}
 #hud b{color:#e3b34d}#hud small{opacity:.75;display:block;margin-top:6px}
 button{font:inherit;background:#a9291d;color:#fff;border:0;padding:6px 12px;margin-right:6px;border-radius:4px;cursor:pointer}
+#decklink{position:fixed;left:22px;top:20px;z-index:6;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:#f4ead7;background:rgba(23,16,13,.74);border:1px solid #e3b34d;padding:9px 12px;border-radius:6px;opacity:.72;transition:opacity .3s}
+#decklink:hover,#decklink:focus-visible{opacity:1}
 </style></head>
 <body><canvas id="c"></canvas>
+<a id="decklink" href="../" title="Back to the slide deck">&#8592; Slides</a>
 <div id="hud"><div><b id="lab">s01</b> <span id="pos"></span></div>
 <div style="margin-top:8px"><button id="prev">← Back</button><button id="next">Next →</button></div>
 <small>Use the arrow keys or buttons to tour the workshop.</small></div>
