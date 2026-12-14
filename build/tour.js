@@ -205,7 +205,7 @@
           if (!q || q.depth < 0.4) { bad = true; break; }
           minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
           var inside = q.x > W * 0.03 && q.x < W * 0.97 && q.y > H * 0.03 && q.y < H * 0.97 && !(fat && s >= 3 ? Nav.occludedFat(q.eye, p) : Nav.occluded(q.eye, p));
-          if (fat && s >= 5 && !inside) { bad = true; WHY.fat++; break; }                  // both head samples must be seen
+          if (fat && s >= 3 && !inside) { bad = true; WHY.fat++; break; }                  // chest and both head samples must be seen
           if (inside) { vis++; if (s >= 5) { headOK = true; if (q.x < freeX && q.y < freeY) headFree = true; } if (s === 3 || s === 4) chestOK = true; }
         }
         if (fat && !bad) {                                        // two more at head height, 12 cm either side of the line of sight

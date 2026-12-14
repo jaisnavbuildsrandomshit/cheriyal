@@ -103,9 +103,9 @@
   var stepEl = el('div', 'pv-step', colR), stepT = el('span', '', stepEl), pips = el('span', 'pv-pips', stepEl);
   var link = el('a', 'pv-link', colR, '← Slides'); link.href = '../'; link.title = 'Back to the slide deck';
 
-  var hud = el('div', '', doc.body); hud.id = 'hud'; hud.setAttribute('aria-label', 'Van Gogh presenter controls');
+  var hud = el('div', '', doc.body); hud.id = 'hud'; hud.setAttribute('aria-label', 'Workshop presenter controls');
   var cap = el('div', '', hud); cap.id = 'pv-cap'; cap.setAttribute('aria-hidden', 'true');
-  el('span', 'pv-cap-l', cap, 'VAN GOGH'); var capT = el('p', 'pv-cap-t', cap);
+  el('span', 'pv-cap-l', cap, 'PAINTER'); var capT = el('p', 'pv-cap-t', cap);
   var ctl = el('div', 'pv-ctl', hud);
   function btn(id, label, aria, cls) { var b = el('button', cls || '', ctl, label); b.type = 'button'; b.id = 'pv-' + id; b.setAttribute('aria-label', aria); b.title = aria; return b; }
   var bPrev = btn('prev', '‹ Back', 'Previous step'), bPlay = btn('play', 'Play', 'Play the auto-tour (K)'), bNext = btn('next', 'Next ›', 'Next step');

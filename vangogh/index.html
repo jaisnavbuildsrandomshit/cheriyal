@@ -6222,9 +6222,9 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
     // No mask colour (chrome, vermilion, white) and no straw or cuff white anywhere on the hands.
     hand: ['#765044', '#7f584a', '#886051', '#906757', '#986e5d', '#a07563'],
     // copper-auburn, cut short; broken colour (a few olive and ochre strokes) as in the self-portraits
-    hair: ['#45200f', '#5c2913', '#723317', '#873e1b', '#9a4a21', '#ab5728'],
-    beard: ['#47210f', '#5e2a13', '#753518', '#8a411d', '#9d4e22', '#ae5b29'],
-    must: ['#643016', '#7b3b1a', '#8f4720', '#a05426', '#b0612d'],
+    hair: ['#0c1020', '#15182c', '#22243b', '#303451', '#464c67', '#595e7d'],
+    beard: ['#0c1020', '#15182c', '#22243b', '#303451', '#464c67', '#595e7d'],
+    must: ['#0c1020', '#15182c', '#22243b', '#303451', '#464c67', '#595e7d'],
     coat: [K.black, mixc(K.black, K.cobaltD, 0.5), mixc(K.black, K.cobaltD, 0.8), K.cobaltD, mixc(K.cobaltD, K.cobalt, 0.45), K.cobalt],
     shirt: ['#77879e', '#8b98a8', '#a3a9a8', '#b7b6a8', '#c4c0ae'],
     trou: [K.black, mixc(K.black, K.umber, 0.5), mixc(K.umber, K.cobaltD, 0.45), K.umber, mixc(K.umber, K.ochre, 0.35)],
@@ -6236,7 +6236,7 @@ html,body{margin:0;height:100%;background:#1b120c;font:15px/1.4 Georgia,serif;co
   function headColor(P, N, L, r) {
     var x = P[0], y = P[1], z = P[2], ax = abs(x), a = r();
     if (hairEdge(P) > 0.55) return a < 0.5 ? '#4f2412' : '#5e2d16';                                   // under the hair
-    var be = beardEdge(P); if (mx(be.cov, be.must) > (y < -0.062 && ax < 0.03 ? 0.08 : 0.6)) return a < 0.6 ? '#7a3a1c' : '#68301a';          // under the beard: beard-coloured, so gaps never read as holes
+    var be = beardEdge(P); if (mx(be.cov, be.must) > (y < -0.062 && ax < 0.03 ? 0.08 : 0.6)) return a < 0.6 ? '#242638' : '#19192b';          // under the beard: beard-coloured, so gaps never read as holes
     var ao = sdfAO(headSDF, P, N, 0.002);
     var warm = exp(-pow((ax - 0.045) / 0.017, 2) - pow((y + 0.014) / 0.016, 2)) + 1.2 * exp(-(x * x) / 0.00018 - pow((y + 0.024) / 0.011, 2)) * (z > 0.1 ? 1 : 0)
       + 0.5 * exp(-pow((y - 0.02) / 0.01, 2) - x * x / 0.0004) * (z > 0.085 ? 1 : 0);
@@ -8567,9 +8567,9 @@ beat('s14', 'Our sources', 'Every link cited in the report, in order of first us
   var stepEl = el('div', 'pv-step', colR), stepT = el('span', '', stepEl), pips = el('span', 'pv-pips', stepEl);
   var link = el('a', 'pv-link', colR, '← Slides'); link.href = '../'; link.title = 'Back to the slide deck';
 
-  var hud = el('div', '', doc.body); hud.id = 'hud'; hud.setAttribute('aria-label', 'Van Gogh presenter controls');
+  var hud = el('div', '', doc.body); hud.id = 'hud'; hud.setAttribute('aria-label', 'Workshop presenter controls');
   var cap = el('div', '', hud); cap.id = 'pv-cap'; cap.setAttribute('aria-hidden', 'true');
-  el('span', 'pv-cap-l', cap, 'VAN GOGH'); var capT = el('p', 'pv-cap-t', cap);
+  el('span', 'pv-cap-l', cap, 'PAINTER'); var capT = el('p', 'pv-cap-t', cap);
   var ctl = el('div', 'pv-ctl', hud);
   function btn(id, label, aria, cls) { var b = el('button', cls || '', ctl, label); b.type = 'button'; b.id = 'pv-' + id; b.setAttribute('aria-label', aria); b.title = aria; return b; }
   var bPrev = btn('prev', '‹ Back', 'Previous step'), bPlay = btn('play', 'Play', 'Play the auto-tour (K)'), bNext = btn('next', 'Next ›', 'Next step');
@@ -8963,7 +8963,7 @@ beat('s14', 'Our sources', 'Every link cited in the report, in order of first us
           if (!q || q.depth < 0.4) { bad = true; break; }
           minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y);
           var inside = q.x > W * 0.03 && q.x < W * 0.97 && q.y > H * 0.03 && q.y < H * 0.97 && !(fat && s >= 3 ? Nav.occludedFat(q.eye, p) : Nav.occluded(q.eye, p));
-          if (fat && s >= 5 && !inside) { bad = true; WHY.fat++; break; }                  // both head samples must be seen
+          if (fat && s >= 3 && !inside) { bad = true; WHY.fat++; break; }                  // chest and both head samples must be seen
           if (inside) { vis++; if (s >= 5) { headOK = true; if (q.x < freeX && q.y < freeY) headFree = true; } if (s === 3 || s === 4) chestOK = true; }
         }
         if (fat && !bad) {                                        // two more at head height, 12 cm either side of the line of sight
