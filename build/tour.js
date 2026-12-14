@@ -48,16 +48,19 @@
   function inRoom(x, z) { return z < 5.65; }
   // Several shots are pulled back a little so the guide fits beside the thing he is explaining.
   var SHOTS = {
-    s06: { eye: [-0.95, 1.55, -2.35], target: [-1.15, 1.75, -5.95], fov: 44 },
+    s02: { eye: [1.13, 1.58, 3.05], target: [-1.0, .92, 2.53], fov: 46 },
+    s06: { eye: [-0.95, 1.55, -2.05], target: [-1.45, 1.14, -5.35], fov: 51 },
     s07: { eye: [-0.05, 1.45, -1.75], target: [-1.55, 0.45, -4.3], fov: 46 },
-    s08: { eye: [0.75, 1.6, -2.75], target: [3.45, 1.55, -4.15], fov: 44 },
+    s08: { eye: [0.75, 1.6, -2.75], target: [3.2, 1.45, -4.64], fov: 53 },
     s09: { eye: [0.45, 1.55, -0.3], target: [3.4, 1.15, -1.45], fov: 46 },
     // s11 stays on the counter's goods and scales but steps back far enough to keep the guide behind it
-    s11: { eye: [1.3, 1.62, 2.7], target: [2.45, 1.18, 4.5], fov: 44 },
+    s11: { eye: [1.3, 1.62, 2.7], target: [2.18, 1.18, 4.5], fov: 44 },
     // s03 step 3 tilts down to the river basin; s05 steps 2-3 pull back to the painter and the board (steps 0-1 keep the held-mask rig shot); s10 frames the price ladder and the scales
     s03: { steps: { 3: { eye: [-0.6, 1.5, -2.0], target: [-1.1, 1.0, -4.2], fov: 50 } } },
     s05: { steps: { 2: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 }, 3: { eye: [0.1, 1.5, 3.6], target: [-2.6, 1.35, 2.3], fov: 50 } } },
-    s10: { eye: [0.75, 1.6, 2.0], target: [2.9, 1.3, 3.9], fov: 48 }
+    s10: { eye: [0.75, 1.6, 2.0], target: [3.1, 1.3, 3.28], fov: 54 },
+    s12: { eye: [2.46, 1.6, 2.1], target: [2.12, 1.61, 4.9], fov: 51 },
+    s13: { eye: [0.55, 1.6, -1.52], target: [0.63, 1.84, -5.8], fov: 56 }
   };
   var R_BODY = 0.3, R_SPOT = 0.36;
 

@@ -2136,7 +2136,7 @@
     var NEAR = 0.05, FAR = 48;
     function projInto(Pm, fov, fr) {
       var h0 = Math.tan(fov * D2R / 2), sw = 1.15 * h0, sh = h0;
-      var k = Math.min(fr.w / (2 * sw), fr.h / (2 * sh)), halfT = (fr.ch / 2) / k, fovy = clamp(2 * Math.atan(halfT), 10 * D2R, 82 * D2R);
+      var k = Math.min(fr.w / (2 * sw), fr.h / (2 * sh)), halfT = (fr.ch / 2) / k, fovy = clamp(2 * Math.atan(halfT), 10 * D2R, (fr.cw / fr.ch < .8 ? 112 : 82) * D2R);
       perspectiveInto(Pm, fovy, fr.cw / fr.ch, NEAR, FAR);
       var sx = ((fr.x + fr.w / 2) / fr.cw) * 2 - 1, sy = 1 - ((fr.y + fr.h / 2) / fr.ch) * 2;
       for (var c = 0; c < 4; c++) { Pm[c * 4] += sx * Pm[c * 4 + 3]; Pm[c * 4 + 1] += sy * Pm[c * 4 + 3]; }

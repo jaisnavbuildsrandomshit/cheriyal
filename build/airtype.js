@@ -317,13 +317,19 @@ beat('s14', 'Our sources', 'Every link cited in the report, in order of first us
   function readerHTML(id) {
     var d = DECK[id] || { k: '', t: [], n: '', s: [] };
     var html = '<h2>' + esc(STOP_TITLE[id] || id) + '</h2>' + (d.k ? '<p class="at-kicker">' + esc(d.k) + '</p>' : '') + '<ol class="at-beats">';
-    beatsOf(id).forEach(function (b) {
+    beatsOf(id).forEach(function (b, step) {
       html += '<li><b>' + esc(b.lead) + '</b><span>' + esc(b.body) + '</span>' + (b.q ? '<i>' + esc(b.q) + '</i>' : '');
       var sub = (b.parts || []).filter(Boolean);
       if (sub.length) {
         html += '<ul class="at-deck">';
         sub.forEach(function (p) { html += '<li><b>' + esc(p.lead || '') + '</b> ' + esc(p.body || '') + (p.q ? ' <i>' + esc(p.q) + '</i>' : '') + '</li>'; });
         html += '</ul>';
+      }
+      var labels = root.Exhibits && root.Exhibits.EX.filter(e => e.id === id && e.step === step);
+      if (labels && labels.length) {
+        html += '<details><summary style="cursor:pointer">Exhibits (' + labels.length + ')</summary><ul class="at-deck">';
+        labels.forEach(e => { html += '<li>' + e.L.map(esc).join(' · ') + '</li>'; });
+        html += '</ul></details>';
       }
       html += '</li>';
     });
