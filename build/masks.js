@@ -652,7 +652,7 @@
     // One complete mask. o: { c, fin: paint|half|wood|cloth|primer, res, at, parent, pos, rot, scale, bare, name, tex }
     function mask(o) {
       var c = o.c, fin = o.fin || 'paint', sf = fin === 'half' ? 'paint' : fin, painted = sf === 'paint';
-      var res = mx(20, Math.round((o.res || 64) * det)), lr = mx(16, res >> 1);
+      var res = mx(20, Math.round((o.res || 64) * det)), lr = mx(12, Math.round(res * 0.4));
       var g = A.group({ at: o.at, parent: o.parent, pos: o.pos, rot: o.rot, scale: o.scale, name: o.name, static: true });
       made.push(o.name || c.id);
       solid(geo('face:' + c.id + ':' + sf + ':' + res, function () { return maskShell(c, sf, res); }), faceMat(c, fin, o.tex), K.back(), g);
@@ -774,13 +774,13 @@
       ['demon', -0.45, 1.5], ['hero', 0, 1.5], ['warrior', 0.45, 1.5],
       ['sage', -0.45, 0.95], ['lion', 0, 0.95], ['jester', 0.45, 0.95]].forEach(function (w) {
       var hero = w[0] === 'hero', sc = hero ? 1.12 : 0.9, peg = w[2] + 0.3, top = w[2] + 0.2 * sc;
-      mask({ c: CH[w[0]], at: 'maskwall', pos: [w[1], w[2], 0.045], rot: [3, 0, 0], scale: sc, res: hero ? 128 : 60, tex: hero ? 2048 : 1024, name: hero ? 'hero-mask' : 'wall-mask-' + w[0] });
+      mask({ c: CH[w[0]], at: 'maskwall', pos: [w[1], w[2], 0.045], rot: [3, 0, 0], scale: sc, res: hero ? 96 : 36, tex: hero ? 2048 : 1024, name: hero ? 'hero-mask' : 'wall-mask-' + w[0] });
       A.add(A.tube([[w[1] - 0.035, top, 0.05], [w[1], peg + 0.004, 0.095], [w[1] + 0.035, top, 0.05]], 0.0017, 5, { smooth: false }), K.cord(), { at: 'maskwall', static: true });
     });
     // Worktable, s04 painting zone: the hero on a cradle, left half finished, right half primed.
     var wt = surf('worktable', [-0.9, 0.78, 2.6]);
     var cr = cradle([wt[0] - 0.35, wt[1], wt[2] + 0.02], 8);
-    mask({ c: CH.hero, fin: 'half', parent: cr, pos: [0, 0.145, -0.031], rot: [-55, 0, 0], scale: 0.92, res: 96, tex: 2048, name: 'mask-half-painted' });
+    mask({ c: CH.hero, fin: 'half', parent: cr, pos: [0, 0.145, -0.031], rot: [-55, 0, 0], scale: 0.92, res: 80, tex: 2048, name: 'mask-half-painted' });
     // Worktable, s02: layer-section mask lying on its back.
     layerSection({ c: CH.prince, pos: [wt[0] - 0.1, wt[1], wt[2] + 0.28], rot: [-84, 24, 0], scale: 0.8, name: 'mask-layer-section' });
     // Shelves (s09; shelf frame +z toward the room, x along the shelf).
@@ -790,14 +790,14 @@
       o.at = 'shelves'; o.pos = [x, sy(shelf) + 0.15 * sc + 0.004, 0.02]; o.rot = [-10, 0, 0]; o.scale = sc;
       return mask(o);
     }
-    ['indigo', 'demon', 'queen', 'lion', 'serene'].forEach(function (id, i) { shelfMask({ c: CH[id], res: 32, tex: 512, name: 'mini-' + id }, 'shelf3', -0.84 + i * 0.42, 0.48); });
-    ['wood', 'cloth', 'primer', 'paint'].forEach(function (fin, i) { shelfMask({ c: CH.prince, fin: fin, res: 48, tex: 1024, name: 'stage-' + fin }, 'shelf2', -0.69 + i * 0.46, 0.62); });
-    ['sage', 'jester'].forEach(function (id, i) { shelfMask({ c: CH[id], res: 32, tex: 512, name: 'mini-' + id }, 'shelf1', 0.2 + i * 0.42, 0.5); });
+    ['indigo', 'demon', 'queen', 'lion', 'serene'].forEach(function (id, i) { shelfMask({ c: CH[id], res: 24, tex: 512, name: 'mini-' + id }, 'shelf3', -0.84 + i * 0.42, 0.48); });
+    ['wood', 'cloth', 'primer', 'paint'].forEach(function (fin, i) { shelfMask({ c: CH.prince, fin: fin, res: 32, tex: 1024, name: 'stage-' + fin }, 'shelf2', -0.69 + i * 0.46, 0.62); });
+    ['sage', 'jester'].forEach(function (id, i) { shelfMask({ c: CH[id], res: 24, tex: 512, name: 'mini-' + id }, 'shelf1', 0.2 + i * 0.42, 0.5); });
     // a carved blank turned to the wall to dry: shows the raw gouged inside and the rim thickness
-    mask({ c: CH.prince, fin: 'wood', at: 'shelves', pos: [-0.98, sy('shelf1') + 0.15 * 0.62 + 0.004, -0.06], rot: [10, 180, 0], scale: 0.62, res: 48, tex: 1024, name: 'blank-reversed' });
+    mask({ c: CH.prince, fin: 'wood', at: 'shelves', pos: [-0.98, sy('shelf1') + 0.15 * 0.62 + 0.004, -0.06], rot: [10, 180, 0], scale: 0.62, res: 32, tex: 1024, name: 'blank-reversed' });
     var stk = A.group({ at: 'shelves', pos: [-0.55, sy('shelf1'), 0.0], rot: [0, 15, 0], static: true, name: 'mask-stack-shelf' });
     ['wood', 'wood', 'cloth', 'primer'].forEach(function (fin, i) {
-      mask({ c: CH.prince, fin: fin, parent: stk, pos: [0.004 * i, 0.004 + i * 0.036, 0.006 * i], rot: [-90, i * 7 - 10, 0], scale: 0.62, res: 36, tex: 512, bare: true });
+      mask({ c: CH.prince, fin: fin, parent: stk, pos: [0.004 * i, 0.004 + i * 0.036, 0.006 * i], rot: [-90, i * 7 - 10, 0], scale: 0.62, res: 24, tex: 512, bare: true });
     });
     // Storyteller stage (s03): a mask on a turned stand at the back of the platform.
     var st = surf('stage', [-1.8, 0.32, -4.2]);

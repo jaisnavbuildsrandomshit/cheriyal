@@ -19,6 +19,10 @@ No external libraries, no network requests at runtime, no build tooling beyond N
 
 **Never edit `index.html`, `shell.html` or another owner's file.**
 
+## Content source of truth
+
+`content/deck-content.txt` is the extracted text of the original 17-scene deck: on-slide copy, speaker notes and every citation with its URL. **All presentation copy must come from that file.** Do not invent a claim, number, date or name. Regenerate it with `node content/extract-deck.mjs` if the source deck changes.
+
 ## What this is
 
 A single continuous 3D tour of a Cheriyal mask workshop, presented as one room you walk through. There are no slides, no panels, no text boxes.

@@ -2,7 +2,7 @@
 // Each module owns one file; nothing else edits index.html directly.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-const ORDER = ['engine.js', 'masks.js', 'dressing.js', 'exterior.js', 'vangogh.js', 'airtype.js', 'tour.js'];
+const ORDER = ['engine.js', 'masks.js', 'dressing.js', 'exterior.js', 'vangogh.js', 'airtype.js', 'leaders.js', 'tour.js'];
 const shell = readFileSync('build/shell.html', 'utf8');
 
 let out = '';

@@ -131,12 +131,12 @@
           ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
           for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.closePath(); if (fill && !k.inkOnly) { ctx.fillStyle = fill; ctx.fill(); }
-          if (lw !== 0) { ctx.strokeStyle = INK; ctx.lineWidth = k.inkOnly ? 0.0016 : (lw || 0.0025); ctx.lineJoin = 'round'; ctx.stroke(); }
+          if (lw !== 0) { ctx.strokeStyle = INK; ctx.lineWidth = k.inkOnly ? 0.0018 : (lw || 0.003); ctx.lineJoin = 'round'; ctx.stroke(); }
         },
         ell: function (x, y, rx, ry, fill, rot, lw) {
           ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 2 * PI);
           if (fill && !k.inkOnly) { ctx.fillStyle = fill; ctx.fill(); }
-          if (lw !== 0 || k.inkOnly) { ctx.strokeStyle = INK; ctx.lineWidth = k.inkOnly ? 0.0014 : (lw || 0.0022); ctx.stroke(); }
+          if (lw !== 0 || k.inkOnly) { ctx.strokeStyle = INK; ctx.lineWidth = k.inkOnly ? 0.0016 : (lw || 0.0026); ctx.stroke(); }
         },
         line: function (pts, w, col, cap) {
           if (k.inkOnly && col && col !== INK) { w = min(w * 0.25, 0.0014); col = INK; }
@@ -147,7 +147,7 @@
         },
         limb: function (pts, w, col) {
           var io = k.inkOnly; k.inkOnly = false;
-          k.line(pts, w * (io ? 1.25 : 1.45), INK); k.line(pts, w, io ? PRIMED : col);
+          k.line(pts, w * (io ? 1.35 : 1.58), INK); k.line(pts, w, io ? PRIMED : col);
           k.inkOnly = io;
         }
       };
@@ -461,13 +461,20 @@
     // =====================================================================
     var W = 'worktable';
     // back row: seven jars of different makes, lids off, drips and set-down rings
-    jar(0, m.terracotta, 'vermilion', onW(W, -0.565, -0.275), 1.0, 10, { drip: true, drip2: 140, stain: true });
+    var jp0 = onW(W, -0.565, -0.275);
+    jar(0, m.terracotta, 'vermilion', jp0, 1.0, 10, { drip: true, drip2: 140, stain: true });
     jar(1, m.glazeCream, 'turmeric', onW(W, -0.475, -0.255), 0.95, 70, { drip: true, lid: [0.02, 0.08, 0] });
     jar(2, m.shell, 'indigo', onW(W, -0.39, -0.28), [1.05, 0.95, 0.98], 200, { stain: true });
     jar(3, m.glazeBlack, 'green', onW(W, -0.305, -0.25), 1.0, 300, { drip: true });
     jar(4, m.brass, 'cream', onW(W, -0.215, -0.285), 0.88, 20, { ring: false });
-    jar(5, m.tcDark, 'black', onW(W, -0.125, -0.26), 1.0, 160, { drip: true, stain: true, lid: [0.035, 0.05, 15] });
+    var jp5 = onW(W, -0.125, -0.26);
+    jar(5, m.tcDark, 'black', jp5, 1.0, 160, { drip: true, stain: true, lid: [0.035, 0.05, 15] });
     jar(1, m.glazeBlue, 'ochre', onW(W, -0.03, -0.29), 0.78, 240, { drip2: 60 });
+    // small chips in the glaze at the rim, exposing the raw clay underneath
+    var chipMat = M('rimChip', { color: '#8a5c3c', rough: 0.9, outline: 0 });
+    function chip(pos, r, yaw) { put(A.box(r, r * 0.4, r * 0.7).deform(function (p) { p[1] -= r * 0.2 * max(0, 1 - abs(p[0]) / (r * 0.5)); }).normals(true), chipMat, false, T(pos, R(yaw))); }
+    chip([jp0[0] + 0.031 * cos(0.3), jp0[1] + 0.059, jp0[2] + 0.031 * sin(0.3)], 0.005, 20);
+    chip([jp5[0] + 0.026 * cos(2.1), jp5[1] + 0.055, jp5[2] + 0.026 * sin(2.1)], 0.004, 160);
     // brush resting in the turmeric jar and one across the vermilion jar's rim
     brush(2, T([0, 0, 0], R(30, 0, -24), 1), T(onW(W, -0.475, -0.255, 0.012)));
     brush(0, T([0, 0, 0], R(-70, 0, 84), 0.95), T(onW(W, -0.565, -0.275, 0.064)));
@@ -526,6 +533,13 @@
     var mp = onW(W, -0.75, -0.15, 0.031);
     put(A.cyl(0.031, 0.029, 0.085, 20).translate(0, -0.0425, 0).rotate(90, 0, 0), m.woodL, true, T([0.08, 0, 0]), T(mp, R(8)));
     put(A.cyl(0.009, 0.011, 0.16, 12).rotate(0, 0, 90), m.woodD, true, T([0.06, -0.012, 0]), T(mp, R(8)));
+    // a small worn stone block beside the mallet, a surface to beat seams and offcuts against
+    var stoneMat = M('stone', { color: '#5e5852', rough: 0.92, outline: 0.0025 });
+    put(A.box(0.085, 0.05, 0.07).deform(function (p) {
+      var ex = max(0, abs(p[0]) / 0.0425 - 0.6), ez = max(0, abs(p[2]) / 0.035 - 0.6);
+      p[1] -= 0.012 * (ex * ex + ez * ez) * (p[1] > 0 ? 1 : 0);
+      p[1] += 0.004 * sin(p[0] * 70) * max(0, p[1]) / 0.025;
+    }).normals(true), stoneMat, true, T(onW(W, -0.83, -0.08, 0.025), R(12)));
     // tamarind-seed paste bowl with a wooden spatula across its rim
     var tR = function (y) { return 0.03 + 0.028 * sqrt(y / 0.045); }, tb = onW(W, -0.77, -0.32);
     put(vessel(0.045, tR, 0.005, 12), m.woodL, true, T(tb));
@@ -540,6 +554,15 @@
     put(lathe([[0, 0], [0.016, 0], [0.017, 0.004], [0.01, 0.005], [0.01, 0.04], [0.016, 0.041], [0.017, 0.045], [0, 0.045]], 20), m.woodM, true, T(onW(W, -0.66, 0.36, 0.0025), R(0, 0, 90)), T([0, 0.017, 0]));
     put(lathe([[0.01, 0.006], [0.0145, 0.009], [0.0145, 0.036], [0.01, 0.039]], 20), m.threadWrap, true, T(onW(W, -0.66, 0.36, 0.0025), R(0, 0, 90)), T([0, 0.017, 0]));
     live(offcut(0.26, 0.2, 0.7), CL.madder, { pos: [-1.35, 0.0, 2.35], rot: R(25), name: 'dress-offcut-floor' });
+    // a dried pigment spill on the floorboards, splashed from a dropped jar
+    function spill(r, sd) {
+      return A.lathe([[0, 0.0003], [r * 0.55, 0.0007], [r * 0.9, 0.0008], [r, 0.0005], [r * 0.97, 0.0002], [0, 0]], 28).deform(function (p) {
+        var a = Math.atan2(p[2], p[0]), k = 1 + 0.16 * sin(a * 5 + sd) + 0.07 * sin(a * 9 + sd * 2.3);
+        p[0] *= k; p[2] *= k;
+      }).normals(true);
+    }
+    put(spill(0.1, 3.4), M('spill', { color: '#8c2614', rough: 0.3, outline: 0 }), false, T([-1.55, 0.0008, 2.08], R(-15)));
+    put(spill(0.028, 7.1), M('spill2', { color: '#7a8a34', rough: 0.3, outline: 0 }), false, T([-1.49, 0.0008, 2.2], R(60)));
     live(offcut(0.16, 0.12, 2.1), CL.turmeric, { pos: onW(W, -0.82, 0.02, 0.0005), rot: R(-15), name: 'dress-offcut-table' });
 
     // =====================================================================
@@ -603,6 +626,8 @@
     }).normals(true), m.terracotta, true, T([0, 0.006, 0]), DY);
     put(fillDisc(0.024, function (y) { return 0.028 + 0.009 * (y - 0.013) / 0.011; }, 0.0005, 0.72, 0.0008), m.oil, false, T([0, 0.006, 0]), DY);
     put(A.tube([[0.018, 0.024, 0], [0.034, 0.029, 0], [0.045, 0.036, 0]], 0.0016, 6), m.wick, false, DY);
+    // a faint soot ring scorched into the plate beside the long-burning wick
+    put(A.lathe([[0.03, 0.0004], [0.041, 0.0006], [0.05, 0.0003]], 24, { caps: false }), M('soot', { color: '#241e18', rough: 0.95, outline: 0 }), false, T([0.046 * cos(PI / 3), 0.0048, 0.046 * sin(PI / 3)]), DY);
     var flame = live(lathe([[0, 0], [0.004, 0.004], [0.0052, 0.009], [0.0035, 0.017], [0, 0.026]], 16), m.flame, {
       pos: [dy[0] + 0.046 * cos(PI / 3), dy[1] + 0.035, dy[2] + 0.046 * sin(PI / 3)], shadow: false, static: false, name: 'dress-diya-flame'
     });
@@ -780,6 +805,33 @@
     var bt = lean * PI / 180;
     live(A.sheet(0.44, 0.58, 8, 10), halfMat,
       { pos: [bp[0] - 0.62 * sin(bt) + 0.0025 * cos(bt), 0.62 * cos(bt) + 0.0025 * sin(bt), bp[2]], rot: R(90, -lean, 0), name: 'dress-half-panel' });
+    // a woven storage basket on the floor by the chest, with an offcut tucked in it
+    var basketMat = M('basket', {
+      color: '#ffffff', rough: 0.78, outline: 0.0022, texSize: 256, paint: function (ctx, w, h, P) {
+        P.wash('#b98a4e', 0.04);
+        for (var i = 0; i < 14; i++) P.stroke([[0, (i + 0.5) / 14], [1, (i + 0.5) / 14]], 0.032, i % 2 ? '#8a6230' : '#caa268');
+        for (i = 0; i < 9; i++) P.stroke([[(i + 0.5) / 9, 0], [(i + 0.5) / 9, 1]], 0.006, '#6b4a22');
+      }
+    });
+    var basketR = function (y) { return 0.09 - 0.014 * y / 0.1; }, bskP = [-2.88, 0, -1.18];
+    put(vessel(0.1, basketR, 0.006, 10), basketMat, true, T(bskP, R(25)));
+    put(A.lathe([[basketR(0.1) - 0.004, 0.097], [basketR(0.1) + 0.003, 0.1], [basketR(0.1) - 0.004, 0.102]], 20, { caps: false }), basketMat, true, T(bskP));
+    put(A.tube([[-0.065, 0.095, 0], [-0.03, 0.17, 0], [0.03, 0.17, 0], [0.065, 0.095, 0]], 0.005, 10), basketMat, true, T(bskP, R(25)));
+    live(offcut(0.1, 0.09, 9.1), CL.leaf, { pos: [bskP[0] + 0.01, bskP[1] + 0.082, bskP[2] - 0.01], rot: R(8), name: 'dress-basket-cloth' });
+    // a cloth line on the clear wall behind the chest: a sagging cord with two hung rags
+    function ragHang(w, h, sd) {
+      return A.sheet(w, h, 8, 14).deform(function (p, uv) {
+        var u = p[0] / w + 0.5, v = -p[1] / h;
+        p[2] = 0.005 * sin(u * PI * 3 + sd) + 0.012 * v * v * sin(u * PI * 2 + sd * 1.7);
+        p[0] += 0.007 * sin(v * PI * 2 + sd) * (1 - v);
+      }).normals(true);
+    }
+    var clX = -3.465, clY = 1.58, clZ0 = -1.85, clZ1 = -2.3;
+    put(A.cyl(0.006, 0.006, 0.03, 8).rotate(90, 0, 0), m.woodD, true, T([clX, clY, clZ0]));
+    put(A.cyl(0.006, 0.006, 0.03, 8).rotate(90, 0, 0), m.woodD, true, T([clX, clY, clZ1]));
+    put(A.tube([[clX + 0.025, clY, clZ0], [clX + 0.03, clY - 0.05, (clZ0 + clZ1) / 2], [clX + 0.025, clY, clZ1]], 0.0016, 6), m.twine, false, T([0, 0, 0]));
+    live(ragHang(0.22, 0.3, 1.1), CL.unbleached, { pos: [clX + 0.028, clY - 0.01, (clZ0 + clZ1) / 2 + 0.11], rot: R(90), name: 'dress-rag-a' });
+    live(ragHang(0.18, 0.24, 2.6), CL.turmeric, { pos: [clX + 0.027, clY - 0.025, (clZ0 + clZ1) / 2 - 0.1], rot: R(90), name: 'dress-rag-b' });
 
     // =====================================================================
     // SHELF 0 (y .40): pigment storage — lidded jars, open jars, nested bowls
@@ -964,8 +1016,68 @@
     hangScroll(1.85, 0.7, 1.74, { seed: 13, rows: 5 }, 'dress-scroll-panorama-c');
     hangScroll(2.7, 0.6, 1.5, { seed: 19, rows: 4, half: 0.5 }, 'dress-scroll-panorama-d');
 
+    function batchTriangles() {
+      return batches.reduce(function (sum, b) {
+        return sum + b.list.reduce(function (n, g) { return n + g.idx.length / 3; }, 0);
+      }, 0);
+    }
+    var upgradeStartTriangles = batchTriangles();
+    // Quiet architectural wear: irregular lime repairs sit just proud of the
+    // uneven wall, away from the mask display, window and niche openings.
+    var limeRepair = M('limeRepair', { color: '#d3bd93', rough: 0.98, outline: 0 });
+    var limeEdge = M('limeEdge', { color: '#b69a70', rough: 0.98, outline: 0 });
+    var repairShape = [[-0.19,0.02],[-0.16,0.10],[-0.07,0.13],[-0.03,0.19],
+      [0.08,0.17],[0.12,0.12],[0.20,0.09],[0.17,0.01],[0.08,-0.02],
+      [-0.02,0.00],[-0.10,-0.03]];
+    var repairG = A.extrude(repairShape, 0.003);
+    [[2.48,1.30,0.85], [3.68,2.32,0.72], [5.35,1.52,0.60],
+      [-2.75,2.35,0.65]].forEach(function (p, i) {
+      put(repairG, i === 1 ? limeEdge : limeRepair, false,
+        T([-3.481,p[1],p[0]], R(90,0,(i-1)*7), p[2]));
+    });
+    // A dark contact line on each beam and joist gives depth without adding
+    // shadow-map casters or relying on screen-space effects.
+    var timberShade = M('timberContact', { color: '#49301f', rough: 0.94, outline: 0 });
+    for (var bz = -5.25; bz < 6; bz += 1.5) {
+      put(A.box(6.96,0.035,0.012), timberShade, false, T([0,3.075,bz+0.092]));
+    }
+    for (var jx = -3.15; jx < 3.3; jx += 0.45) {
+      put(A.box(0.012,0.035,11.9), timberShade, false, T([jx+0.037,3.25,0]));
+    }
+    // Offerings at the existing left-wall shrine: a small ledge, flower dish,
+    // incense holder and a pair of rolled votive cloths, all on the sill.
+    put(A.box(0.15,0.025,0.56), m.woodD, false, T([-3.43,1.19,4.5]));
+    put(A.lathe([[0,0],[0.045,0],[0.052,0.01],[0.045,0.015],[0,0.012]],16),
+      m.brassOld, false, T([-3.40,1.22,4.34]));
+    [[4.32,0.006],[4.35,0.01],[4.37,0.007]].forEach(function (f,i) {
+      put(A.ellipsoid(0.012,0.006,0.01,8), i === 1 ? PIG.vermilion : PIG.turmeric,
+        false, T([-3.40,1.235,f[0]]));
+    });
+    put(A.lathe([[0,0],[0.024,0],[0.025,0.03],[0.02,0.036],[0,0.036]],12),
+      m.tcDark, false, T([-3.40,1.22,4.68]));
+    [-0.012,0,0.012].forEach(function (z,i) {
+      put(A.cyl(0.0015,0.0015,0.10+i*0.015,6), m.woodD, false,
+        T([-3.40,1.25,4.68+z], R(0,0,(i-1)*7)));
+    });
+    // Two spare scrolls on the bench's west end and a small tied rag bundle.
+    var spare = onW(W, -0.72, 0.40, 0.006);
+    [0,1].forEach(function (i) {
+      var q = [spare[0]+i*0.06, spare[1]+i*0.004, spare[2]+i*0.025];
+      put(rolledScroll(0.24,0.006,0.018,2.5), rollMats[i], false, T(q,R(84+i*7)));
+      put(loopX(0.019,0.018,12,0.0013), m.cord, false,
+        T([0,0,0]), T(q,R(84+i*7)));
+    });
+    // Small hand-rubbed marks, aligned with the floorboards rather than noise.
+    var floorScuff = M('floorScuff', { color: '#a7784c', rough: 0.86, outline: 0 });
+    [[-1.6,3.55,0.30],[-1.48,3.71,0.21],[-0.12,5.35,0.28],
+      [0.43,4.84,0.18],[0.62,2.12,0.22],[-1.1,-3.18,0.27]].forEach(function (s,i) {
+      put(A.box(0.012,0.002,s[2]), floorScuff, false,
+        T([s[0],0.006,s[1]],R((i%3-1)*3)));
+    });
+
+    var upgradeTriangles = batchTriangles() - upgradeStartTriangles;
     flush();
-    if (typeof window !== 'undefined') window.__dressingStats = { jars: jarCount, brushes: brushCount, batches: batches.length };
+    if (typeof window !== 'undefined') window.__dressingStats = { jars: jarCount, brushes: brushCount, batches: batches.length, upgradeTriangles: upgradeTriangles };
 
     // ---------- subtle, deterministic life ----------
     function setScale(n, v) { if (Array.isArray(n.scale)) { n.scale[0] = v[0]; n.scale[1] = v[1]; n.scale[2] = v[2]; } else n.scale = v; }
