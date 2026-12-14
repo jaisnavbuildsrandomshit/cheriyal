@@ -219,11 +219,17 @@
         var PD = 14, rl = rect.left - PD, rt = rect.top - PD, rrr = rect.right + PD, rb = rect.bottom + PD;
         var px = Math.max(rl, Math.min(rrr, s.x)), py = Math.max(rt, Math.min(rb, s.y)); ax = px; ay = py;
         phi = Math.atan2(py - s.y, px - s.x) / DEG;
-        var dist = Math.hypot(px - s.x, py - s.y) / (rig.k || 1), L1 = 95, L2 = 205, dd = Math.max(110, Math.min(L1 + L2 - 1, dist));
-        var gam = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - dd * dd) / (2 * L1 * L2)))) / DEG, a2 = 180 - gam;
-        var dl = Math.atan2(L2 * Math.sin(a2 * DEG), L1 + L2 * Math.cos(a2 * DEG)) / DEG;
-        var al = norm360(phi - 90) - dl;
-        var lo = wide ? -20 : 110, hi = wide ? 215 : 235;
+        var k = rig.k || 1, L1 = 95, L2 = 205, dist = Math.hypot(px - s.x, py - s.y), ux = (px - s.x) / (dist || 1), uy = (py - s.y) / (dist || 1);
+        var alp = norm360(phi - 90), cap = (L.mode === 'wide') ? (L.x + L.sw - 56) : -1e9, best = 1e18, al = 5, a2 = 8;
+        for (var c1 = -60; c1 <= 215; c1 += 3) {
+          var rel = alp - c1; if (rel < -15 || rel > 150) continue;
+          var tx = k * (-L1 * Math.sin(c1 * DEG) - L2 * Math.sin(alp * DEG)), ty = k * (L1 * Math.cos(c1 * DEG) + L2 * Math.cos(alp * DEG));
+          var along = tx * ux + ty * uy, perp = Math.abs(tx * uy - ty * ux), X = s.x + tx;
+          var cost = perp * 3 + Math.max(0, dist - along) + Math.max(0, along - dist) * 5 + Math.max(0, cap - X) * 4 + Math.abs(rel) * .3;
+          if (cost < best) { best = cost; al = c1; a2 = rel; }
+        }
+        var lo = wide ? -60 : 110, hi = wide ? 215 : 235;
+        if (!wide) { al = norm360(phi - 90) - 4; a2 = 8; }
         al = Math.max(lo, Math.min(hi, al));
         S.t = [al, a2, 0]; S.parmT = 0;
         aimInfo = { phi: phi, a1: al, aim: [ax, ay], shoulder: [s.x, s.y] };
