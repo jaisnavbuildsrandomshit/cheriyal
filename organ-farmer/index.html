@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organ Farmer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  canvas { display: block; }
+  #overlay { position: fixed; inset: 0; pointer-events: none; }
+  #hud { position: fixed; right: 14px; bottom: 10px; color: #ffffff88; font: 12px monospace; }
+  .film { position: absolute; inset: 0; }
+  .bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: #111; border: 3px solid #111; border-radius: 22px;
+            padding: .5em .9em; font: 800 clamp(16px, 2.2vw, 34px)/1.15 "Comic Sans MS", "Chalkboard SE", system-ui; white-space: nowrap; box-shadow: 4px 5px 0 #0006; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -18px; border: 10px solid transparent; border-top: 12px solid #111; transform: translateX(-50%); }
+  .bubble.pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: translate(-50%, -100%) scale(.3); opacity: 0; } }
+  .title { position: absolute; left: 0; right: 0; top: 12vh; text-align: center; color: #f4f8fa; letter-spacing: .08em;
+           font: 900 clamp(40px, 9vw, 150px)/1 Impact, "Arial Black", system-ui; text-shadow: 0 0 30px #000a; animation: slam .5s ease-out; }
+  .title small { display: block; font: 600 clamp(12px, 1.5vw, 24px) system-ui; letter-spacing: .6em; opacity: .8; margin-bottom: 1vh; }
+  .title.small { position: static; font-size: clamp(28px, 4.5vw, 72px); animation: none; }
+  .title em { font: italic 500 .45em system-ui; color: #9fe3ff; letter-spacing: .1em; }
+  @keyframes slam { from { transform: scale(2.4); opacity: 0; filter: blur(12px); } }
+  .glitch { animation: slam .5s ease-out, glitch 2.6s steps(1) infinite .6s; }
+  @keyframes glitch { 0%,92%,100% { text-shadow: 0 0 30px #000a; transform: none; }
+    93% { text-shadow: -6px 0 #f0f, 6px 0 #0ff; transform: translateX(4px) skewX(8deg); } 95% { text-shadow: 5px 0 #f00, -5px 0 #0f8; transform: translateX(-6px); } }
+  .cardwrap { position: absolute; inset: auto 4vw 6vh 4vw; animation: up .8s ease-out; }
+  .film .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; margin-top: 2vh; }
+  .film .cards div { background: #0b141acc; backdrop-filter: blur(10px); border: 1px solid #ffffff22; border-radius: 12px; padding: 1.4vh 1vw;
+               color: #dbe7ec; font: 400 clamp(11px, 1vw, 17px)/1.4 system-ui; animation: up .6s ease-out backwards; }
+  .film .cards div:nth-child(2) { animation-delay: .3s } .film .cards div:nth-child(3) { animation-delay: .6s } .film .cards div:nth-child(4) { animation-delay: .9s } .film .cards div:nth-child(5) { animation-delay: 1.2s }
+  .film .cards b { display: block; color: #9fe3ff; font-size: 1.15em; margin-bottom: .6vh; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .endline { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; background: #000a;
+             color: #fff; font: 800 clamp(26px, 4.4vw, 70px)/1.25 system-ui; animation: fade 1.2s; }
+  .endline span { color: #e0233a; }
+  @keyframes fade { from { opacity: 0; } }
+  .sources { position: absolute; inset: 0; background: #05080aee; color: #cfdbe0; padding: 8vh 10vw; font: 400 clamp(13px, 1.3vw, 20px)/1.7 system-ui; animation: fade .8s; }
+  .sources h2 { color: #fff; font-size: 2em; margin: 0 0 3vh; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           color: #cfe8ee; font: 15px monospace; letter-spacing: .35em; background: #000; cursor: pointer; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="overlay"></div>
+<div id="hud"></div>
+<div id="start">CLICK TO BEGIN</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
