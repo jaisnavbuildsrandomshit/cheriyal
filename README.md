@@ -5,6 +5,7 @@ An interactive, scroll-driven presentation about **Cheriyal art**, a painted sto
 **Live presentation:** https://jaisnavbuildsrandomshit.github.io/cheriyal/
 **Mask Studio (make your own mask):** https://jaisnavbuildsrandomshit.github.io/cheriyal/studio.html
 **3D guided tour:** https://jaisnavbuildsrandomshit.github.io/cheriyal/vangogh/
+**Cheriyal webpage (original version):** https://jaisnavbuildsrandomshit.github.io/cheriyal/cheriyal-webpage/
 
 ## Preview
 
