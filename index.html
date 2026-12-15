@@ -10084,7 +10084,7 @@ tmr = setTimeout(loop, 0); }
 function resize() {
 vw = W.innerWidth || 1;
 vh = W.innerHeight || 1;
-dpr = Math.min(1.5, W.devicePixelRatio || 1, Math.sqrt(2200000 / (vw * vh)));
+dpr = Math.min(2, W.devicePixelRatio || 1, Math.sqrt(8300000 / (vw * vh)));
 dpr = Math.max(0.75, dpr);
 var nw = Math.round(vw * dpr), nh = Math.round(vh * dpr);
 if (cv.width !== nw || cv.height !== nh) {
@@ -10294,7 +10294,7 @@ if (!sx)
 return;
 if (!N)
 alloc();
-swD = Math.max(.75, Math.min(W.devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (Wc * Hc))));
+swD = Math.max(.75, Math.min(W.devicePixelRatio || 1, 2, Math.sqrt(8.3e6 / (Wc * Hc))));
 var w = Math.round(Wc * swD), h = Math.round(Hc * swD);
 if (cv.width !== w || cv.height !== h) {
 cv.width = w;
@@ -12114,7 +12114,7 @@ stroke(2, 580, 82, 24, 322, 24, -10);
 function sizeFlood() {
 if (!flood)
 return;
-var dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.round(flood.clientWidth * dpr), h = Math.round(flood.clientHeight * dpr);
+var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(flood.clientWidth * dpr), h = Math.round(flood.clientHeight * dpr);
 if (flood.width !== w || flood.height !== h) {
 flood.width = w;
 flood.height = h;
@@ -13969,7 +13969,7 @@ return [n >> 16 & 255, n >> 8 & 255, n & 255];
 }
 function mix(a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
 function fit() {
-var r = stage.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 1.5);
+var r = stage.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
 var w = Math.round(r.width * d), h = Math.round(r.height * d);
 dpr = d;
 if (cv.width !== w || cv.height !== h) {
