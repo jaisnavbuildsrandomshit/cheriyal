@@ -4,6 +4,7 @@ An interactive, scroll-driven presentation about **Cheriyal art**, a painted sto
 
 **Live presentation:** https://jaisnavbuildsrandomshit.github.io/cheriyal/
 **Mask Studio (make your own mask):** https://jaisnavbuildsrandomshit.github.io/cheriyal/studio.html
+**3D guided tour:** https://jaisnavbuildsrandomshit.github.io/cheriyal/vangogh/
 
 ## Preview
 
@@ -27,6 +28,8 @@ An interactive, scroll-driven presentation about **Cheriyal art**, a painted sto
 The 3D masks are drawn live at your screen's full sharpness. A painted still shows first and stays on devices without 3D support.
 
 ## Mask Studio
+
+**New:** `studio.html` is now the gamified Cheriyal Studio: build and save your own mask, swipe through learn cards, and play six games (quiz, Fact or Lore, Mask Memory, Build the Mask, Price Auction, Timeline) with XP and badges. The 3D tour ends with a QR code to it ([QR image](images/qr-studio.png)). The earlier studio, with camera try-on, printing and share links, is kept at [studio-classic.html](https://jaisnavbuildsrandomshit.github.io/cheriyal/studio-classic.html); the notes below describe it.
 
 ![Mask Studio](images/05-studio.jpg)
 
