@@ -5608,7 +5608,8 @@ html body #jump{white-space:nowrap}
     { n: 's13cSlate', at: [0.4, 2.3, -1.0], id: 's13c', step: 3, part: 2, a: 'unroll', w: 'A short second cloth drops from under the banner (hanging, so the aisle stays clear).', L: ['Questions?', 'Made by Jaisnav Mohapatra · Undergraduate student, S P Jain Global'] },
 
     // ---------- Appendix · Sources (outside)
-    { n: 's14Board', at: [1.7, 1.5, 6.24], id: 's14', step: 0, part: 1, a: 'swing', w: 'A notice board beside the door, pinned with one paper slip per source; R opens the full list.', L: ['Our sources', 'Every link cited in the report, in order of first use', 'Press R to read them'] }
+    { n: 's14Board', at: [1.7, 1.5, 6.24], id: 's14', step: 0, part: 1, a: 'swing', w: 'A notice board beside the door, pinned with one paper slip per source; R opens the full list.', L: ['Our sources', 'Every link cited in the report, in order of first use', 'Press R to read them'] },
+    { n: 's14QR', at: [-1.05, 1.62, 7.0], id: 's14', step: 0, part: 2, a: 'rise', w: 'A free-standing white board on legs in the courtyard: the QR code to the mask studio.', L: ['Scan to make your own mask', 'jaisnavbuildsrandomshit.github.io/cheriyal/studio.html'] },
   ];
   root.STUDIO_QR = {"url": "https://jaisnavbuildsrandomshit.github.io/cheriyal/studio.html", "rows": ["111111100111110010011101001111111", "100000100100101100001110101000001", "101110101111001100110111001011101", "101110101010111001001011101011101", "101110101101010010011111001011101", "100000101111100101101100101000001", "111111101010101010101010101111111", "000000001010001110110110100000000", "101111100100111101001011101111100", "101111011111111010111111001101101", "011110111110101110000000011010110", "001111000110100000001101101011111", "100000100000000111001010110111010", "010000001111110010111101001100011", "011010111111001100101010011111110", "000111000111000100011101111101100", "010000111011000011010010010111001", "001000000111010010111001001101101", "110011110100110110000100001110110", "101111010100111110101110110111101", "011100101011010001010011110111011", "100111010000101011110111001001101", "100100110111101101000000001000110", "101111001011101010101101001001101", "100010100011011001010011111110011", "000000001110000011111010100010101", "111111100010011110101101101010100", "100000101011110010000111100011100", "101110101111001001010010111111010", "101110101011110000111101110010011", "101110101110101110001110101100100", "100000100001110010100110011011100", "111111101010001001000010111101010"]};
   var P = {}; EX.forEach(function (e) { P[e.n] = e.at; });
@@ -5631,6 +5632,7 @@ html body #jump{white-space:nowrap}
     if(e.n==='s13cSlate')return [2,.32];
     if(e.n==='s13cQR')return [.8,1.06];
     if(e.n==='s14Board')return [1.24,.72];
+    if(e.n==='s14QR')return [.8,1.06];
     if(e.sz)return e.sz;
     if(e.n==='s05Board')return [.6,.3];
     if(sizes[k])return sizes[k];
@@ -5765,6 +5767,7 @@ html body #jump{white-space:nowrap}
         box(w,h,.018,0,-h/2,0);
         if(k==='Phone'){box(w*.9,.018,.1,0,-h/2-.01,0);box(w*.4,.012,.014,0,h*.42,.01)}
         if(k==='Slate'&&e.id==='s01')for(const sign of [-1,1])box(.04,y,.04,sign*w*.39,-y,-.024);
+        if(e.n==='s14QR')for(const sign of [-1,1])box(.04,y,.04,sign*w*.42,-y,-.024);
 
         if(/Figures|Women|Bard|Apprentice|Pair|Single/.test(k)){
           const n=k==='Single'||k==='Bard'?1:k==='Figures'?3:2;
@@ -8701,7 +8704,7 @@ beat('s14', 'Our sources', 'Every link cited in the report, in order of first us
       if (same) el.classList.add('on', old[w[0]] === w[1] ? 'keep' : 'swap');
       block.appendChild(el); wordEls.push(el);
     });
-    if (bk === 's13c.3' && root.STUDIO_QR) {
+    if ((bk === 's13c.3' || bk === 's14.0') && root.STUDIO_QR) {
       var qe = doc.createElement('div'); qe.className = 'at-w at-qr'; qe.dataset.k = 'qr'; qe.dataset.txt = 'qr';
       var R = root.STUDIO_QR.rows, N = R.length, d = '';
       for (var r = 0; r < N; r++) for (var q = 0; q < N; q++) if (R[r].charAt(q) === '1') d += 'M' + (q + 4) + ' ' + (r + 4) + 'h1v1h-1z';
@@ -9542,7 +9545,8 @@ beat('s14', 'Our sources', 'Every link cited in the report, in order of first us
     s14: [
       { parts: [
         ["open", "Our sources."],
-        ["point", "Every link cited in the report, in order of first use. Each opens in a new tab.", "x:s14Board"]
+        ["point", "Every link cited in the report, in order of first use. Each opens in a new tab.", "x:s14Board"],
+        ["point", "And before you go, scan this code with your phone camera. Make your own Cheriyal mask and play the games.", "x:s14QR"]
       ] }
     ]
   };

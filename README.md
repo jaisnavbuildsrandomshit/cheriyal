@@ -29,7 +29,7 @@ The 3D masks are drawn live at your screen's full sharpness. A painted still sho
 
 ## Mask Studio
 
-**New:** `studio.html` is now the gamified Cheriyal Studio: build and save your own mask, swipe through learn cards, and play six games (quiz, Fact or Lore, Mask Memory, Build the Mask, Price Auction, Timeline) with XP and badges. The 3D tour ends with a QR code to it ([QR image](images/qr-studio.png)). The earlier studio, with camera try-on, printing and share links, is kept at [studio-classic.html](https://jaisnavbuildsrandomshit.github.io/cheriyal/studio-classic.html); the notes below describe it.
+The 3D tour ends with a QR code to this studio ([QR image](images/qr-studio.png)). A separate quiz-and-games version is at [studio-games.html](https://jaisnavbuildsrandomshit.github.io/cheriyal/studio-games.html).
 
 ![Mask Studio](images/05-studio.jpg)
 
